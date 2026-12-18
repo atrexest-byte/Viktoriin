@@ -3,115 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spordi- ja variaviktoriin</title>
+<title>Mälumäng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--track:#2a4fd6;--track2:#2343bf;--sun:#ffcf33;--card:#fff;--ink:#141824;--muted:#5a6275;--line:#e2e6f0;--soft:#f4f6fb;
---ok:#11804f;--okbg:#e2f6ec;--bad:#cc3333;--badbg:#fde9e9;--a:#ffcf33;--b:#ff8a6b;--c:#4fd6a6;--d:#9dbbff}
+:root{color-scheme:dark;--bg:#111316;--bg2:#171a1e;--panel:#1d2126;--panel2:#252a31;--line:#30363e;--ink:#f3efe7;--muted:#9aa1ab;--acc:#ff5b3a;--acc2:#3fd894;--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
-body{background:var(--track);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:hidden}
-body.tv{font-size:clamp(15px,1.3vw,30px)}
-#lanes{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:1.1em;
-padding:max(env(safe-area-inset-top,0px),20px) max(3.5vw,16px,env(safe-area-inset-right,0px)) max(env(safe-area-inset-bottom,0px),24px) max(3.5vw,16px,env(safe-area-inset-left,0px))}
+body{background:radial-gradient(120% 80% at 50% 0%,#1b1f25 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:hidden}
+body.tv{font-size:clamp(15px,1.2vw,32px)}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:1.2em;padding:max(env(safe-area-inset-top,0px),20px) max(3vw,16px,env(safe-area-inset-right,0px)) max(env(safe-area-inset-bottom,0px),22px) max(3vw,16px,env(safe-area-inset-left,0px))}
 body:not(.tv) main{max-width:560px;margin:0 auto}
 h1,h2,h3,p{margin:0}
-.title{font:italic 800 2.6em/1 "Barlow Condensed",Barlow,sans-serif;color:#fff}
-.top{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap;color:#fff}
-.card{background:var(--card);border-radius:1.1em;padding:1.4em;box-shadow:0 18px 40px rgba(5,12,50,.35)}
-.pill{display:inline-block;border-radius:99px;padding:.25em .9em;font-weight:700;background:rgba(255,255,255,.16);color:#fff;margin-right:.4em}
-.pill.Sport{background:var(--sun);color:#1a1606}.pill.Varia{background:#fff;color:var(--track)}
-.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:48px;padding:.55em 1.4em;border-radius:.8em;background:var(--sun);color:#1a1606;font-weight:700;font-size:1.15em;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22);text-align:center}
-.btn:hover{filter:brightness(1.05)}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
-.btn:focus-visible,.link:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.btn.alt{background:#fff;color:var(--track)}
-.link{all:unset;cursor:pointer;color:#fff;opacity:.8;text-decoration:underline;font-size:.9em}
-.L{display:inline-grid;place-items:center;flex:none;width:1.9em;height:1.9em;border-radius:.45em;font:700 1.15em/1 "Barlow Condensed",sans-serif;color:#1a1606}
-.L0{background:var(--a)}.L1{background:var(--b)}.L2{background:var(--c)}.L3{background:var(--d)}
+.serif{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:1.1em;padding:1.4em}
 .muted{color:var(--muted)}
-.big{font:700 1.7em/1.15 "Barlow Condensed",sans-serif}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap;color:#fff;margin-top:auto}
-.foot .cnt{font:700 1.5em "Barlow Condensed",sans-serif}
-.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.2em;flex:1}
-.join{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center}
-#qr{background:#fff;padding:.6em;border-radius:.6em;line-height:0}
-#qr img,#qr canvas{width:min(22em,60vh)!important;height:auto!important;max-width:100%;image-rendering:pixelated}
-.url{font-weight:600;color:var(--track);word-break:break-all}
-.code b{font:700 1.6em "Barlow Condensed",sans-serif;letter-spacing:.06em;background:#fff;color:var(--track);padding:.05em .45em;border-radius:.3em;margin-left:.3em}
-.players h2{font:700 1.8em "Barlow Condensed",sans-serif;margin-bottom:.6em}
-.chips{display:flex;flex-wrap:wrap;gap:.5em;align-content:flex-start;min-height:6em}
-.chip{background:var(--soft);border-radius:99px;padding:.35em 1em;font-weight:600;animation:pop .3s ease-out}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.empty{color:var(--muted)}
-.setrow{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin:1.2em 0}
-select,input{font:inherit;font-size:max(16px,1em);padding:.5em .8em;border-radius:.6em;border:2px solid var(--line);background:#fff;color:var(--ink)}
-.demo{background:rgba(0,0,0,.22);color:#fff;border-radius:.8em;padding:.8em 1em;font-size:.95em}
-.timer{width:3.2em;height:3.2em;border-radius:50%;background:#fff;color:var(--track);display:grid;place-items:center;font:800 1.7em "Barlow Condensed",sans-serif}
-.timer.low{background:var(--sun);color:#1a1606}
-.q{font:700 3.6em/1.06 "Barlow Condensed",Barlow,sans-serif;color:#fff;max-width:28em}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
-.opt{display:flex;align-items:center;gap:.8em;background:#fff;border-radius:1em;padding:1em 1.2em;font-size:1.7em;font-weight:600;line-height:1.2;min-height:4.4em}
-.rev{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.2em;align-items:start}
-.rq{font:700 1.8em/1.1 "Barlow Condensed",sans-serif;margin-bottom:.8em}
-.ropt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.7em;padding:.55em .7em;border-radius:.7em;margin-bottom:.4em;border:2px solid transparent}
-.ropt.ok{background:var(--okbg);border-color:var(--ok)}
-.ropt:not(.ok){opacity:.55}
-.ropt .bar{grid-column:2/4;height:.45em;border-radius:.3em;background:var(--line);overflow:hidden}
-.ropt .bar i{display:block;height:100%;background:var(--muted)}.ropt.ok .bar i{background:var(--ok)}
-.ropt b{font:700 1.2em "Barlow Condensed",sans-serif}
-.exp{margin-top:.9em;padding:.9em 1em;background:var(--soft);border-radius:.8em}
-.board{list-style:none;padding:0;margin:0}
-.board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;align-items:center;gap:.6em;padding:.45em 0;border-top:1px solid var(--line);font-size:1.1em}
-.board li:first-child{border-top:0}
-.board .pl{font:700 1.1em "Barlow Condensed",sans-serif;color:var(--muted)}
-.board .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board .g{font-weight:700;color:var(--ok);font-size:.9em}
-.board .s{font:700 1.4em/1 "Barlow Condensed",sans-serif;min-width:1.6em;text-align:right}
-.board li.me{background:#fff7d1;border-radius:.5em;padding-inline:.4em}
-.bh{font:700 1.6em "Barlow Condensed",sans-serif;margin-bottom:.4em}
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;align-items:end;max-width:46em;width:100%;margin:0 auto}
-.pod{text-align:center;color:#fff}
-.pod .nm{font:700 1.6em/1.1 "Barlow Condensed",sans-serif;margin-bottom:.3em;overflow-wrap:anywhere}
-.pod .blk{background:#fff;color:var(--track);border-radius:.8em .8em 0 0;display:grid;place-items:center;font:800 2.6em "Barlow Condensed",sans-serif}
-.pod.p1 .blk{background:var(--sun);color:#1a1606;height:6em}.pod.p2 .blk{height:4.4em}.pod.p3 .blk{height:3.2em}
-.pod small{display:block;font-size:.4em;font-weight:600}
-.pq{font:700 1.75em/1.12 "Barlow Condensed",Barlow,sans-serif;color:#fff}
-.pbtns{display:grid;gap:.7em}
-.pbtn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.8em;min-height:64px;padding:.8em 1em;border-radius:1em;font-weight:600;font-size:1.08em;line-height:1.25;cursor:pointer;color:#1a1606;box-shadow:0 4px 0 rgba(0,0,0,.2)}
-.pbtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
-.pbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.pbtn.L0{background:var(--a)}.pbtn.L1{background:var(--b)}.pbtn.L2{background:var(--c)}.pbtn.L3{background:var(--d)}
-.pbtn .L{background:rgba(255,255,255,.6)}
-.pbtn[disabled]{opacity:.45;cursor:default}
-.pmeta{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:600}
-.ptime{font:700 1.4em "Barlow Condensed",sans-serif;background:#fff;color:var(--track);border-radius:.5em;padding:0 .5em;min-width:2.4em;text-align:center}
-.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.8em}
-.verdict{font:italic 800 3em/1 "Barlow Condensed",sans-serif}
-.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
-.stat{display:flex;gap:.8em;justify-content:center;width:100%}
-.stat div{flex:1;background:var(--soft);border-radius:.8em;padding:.7em}
-.stat b{display:block;font:800 2.2em/1 "Barlow Condensed",sans-serif;color:var(--track)}
-.hbar{display:flex;justify-content:space-between;align-items:center;gap:1em;color:#fff;font-size:.85em;line-height:1.3}
-.mini{display:flex;align-items:center;gap:.7em}
-#qr2{background:#fff;padding:.3em;border-radius:.4em;line-height:0}
-#qr2 img,#qr2 canvas{width:5.5em!important;height:auto!important}
-.rbtn{all:unset;box-sizing:border-box;cursor:pointer;padding:.4em 1em;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;min-height:40px;display:inline-flex;align-items:center;margin-left:auto}
-.rbtn.warn{background:var(--sun);color:#1a1606}
-.rbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-form{display:grid;gap:.8em}
+.tag{display:inline-flex;align-items:center;gap:.5em;border:1px solid var(--line);border-radius:99px;padding:.3em .9em;font-weight:600;font-size:.9em;color:var(--muted);background:var(--bg2)}
+.tag b{color:var(--ink)}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:.6em 1.5em;border-radius:.8em;background:var(--acc);color:#fff;font-weight:700;font-size:1.1em;cursor:pointer;text-align:center;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn:focus-visible,.link:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.pts button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.link{all:unset;cursor:pointer;color:var(--muted);text-decoration:underline;font-size:.9em}
+select,input,textarea{font:inherit;font-size:max(16px,1em);padding:.65em .85em;border-radius:.7em;border:1px solid var(--line);background:var(--bg2);color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:4.5em}
 label{font-weight:600}
-@media (max-width:760px){.lobby,.rev{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.q{font-size:2.2em}}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap;margin-top:auto}
+.cnt{font:700 1.6em/1 "Inter Tight",sans-serif;color:var(--ink);margin-right:.3em}
+/* brand */
+.hd{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.8em}
+.logo{width:2.4em;height:2.4em;border-radius:.6em;background:var(--acc);display:grid;place-items:center;font:2em/1 "DM Serif Display",serif;color:#fff;flex:none}
+.brand h1{font:2.4em/1 "DM Serif Display",serif}
+.brand p{color:var(--muted);font-weight:500}
+.code{color:var(--muted);font-weight:600}
+.code b{font:700 1.5em/1 "Inter Tight",sans-serif;letter-spacing:.08em;color:var(--ink);background:var(--panel2);border:1px solid var(--line);padding:.15em .5em;border-radius:.35em;margin-left:.4em}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.2em;flex:1}
+.join{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;text-align:center}
+#qr{background:#fff;padding:.7em;border-radius:.7em;line-height:0}
+#qr img,#qr canvas{width:min(21em,58vh)!important;height:auto!important;max-width:100%;image-rendering:pixelated}
+.lead{font:1.7em/1.2 "DM Serif Display",serif}
+.url{color:var(--muted);word-break:break-all;font-size:.9em}
+.players h2{font:1.9em "DM Serif Display",serif;margin-bottom:.6em}
+.chips{display:flex;flex-wrap:wrap;gap:.5em;align-content:flex-start;min-height:5em}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:.35em 1em;font-weight:600;animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.setrow{display:flex;align-items:center;gap:.8em;margin:1.3em 0}
+.setrow select{width:auto}
+.demo{border:1px dashed var(--gold);color:var(--gold);border-radius:.8em;padding:.7em 1em;font-size:.92em}
+.demo a{color:var(--gold)}
+/* host bar */
+.hbar{display:flex;justify-content:space-between;align-items:center;gap:1em;font-size:.85em;color:var(--muted);line-height:1.3}
+.mini{display:flex;align-items:center;gap:.7em}
+#qr2{background:#fff;padding:.25em;border-radius:.35em;line-height:0}
+#qr2 img,#qr2 canvas{width:5em!important;height:auto!important}
+.mini b{color:var(--ink)}
+.rbtn{all:unset;box-sizing:border-box;cursor:pointer;padding:.4em 1em;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-weight:600;min-height:40px;display:inline-flex;align-items:center;margin-left:auto}
+.rbtn.warn{background:var(--gold);border-color:var(--gold);color:#1a1606}
+/* question tv */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.timer{width:3.4em;height:3.4em;border-radius:50%;border:3px solid var(--acc);display:grid;place-items:center;font:700 1.6em "Inter Tight",sans-serif}
+.timer.low{background:var(--acc)}
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1em;max-width:58em}
+.q{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.18}
+.qs1{font-size:3.3em}.qs2{font-size:2.7em}.qs3{font-size:2.25em}.qs4{font-size:1.9em}
+.hint{color:var(--gold);font-size:1.25em}
+.hint b{font-weight:700}
+/* grading */
+.gr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.2em;align-items:start}
+.qsmall{font:1.25em/1.3 "DM Serif Display",serif;margin:.8em 0 1em}
+.ans{background:var(--bg2);border:1px solid var(--acc2);border-radius:.9em;padding:1em 1.1em}
+.ans span{display:block;color:var(--acc2);font-weight:700;font-size:.85em;text-transform:none;margin-bottom:.2em}
+.ans b{font:1.6em/1.2 "DM Serif Display",serif;font-weight:400}
+.note{margin-top:.6em;color:var(--gold);font-size:.92em}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin-bottom:.6em}
+.ghead h3{font:1.6em "DM Serif Display",serif;font-weight:400}
+.alist{list-style:none;padding:0;margin:0;display:grid;gap:.5em}
+.alist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1em;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:.8em;padding:.6em .8em}
+.alist li.got{border-color:var(--acc2)}
+.who b{display:block;font-size:.85em;color:var(--muted);font-weight:600}
+.atext{font-size:1.2em;font-weight:600;overflow-wrap:anywhere}
+.atext.none{color:var(--muted);font-weight:400;font-style:italic}
+.sug{display:inline-block;margin-left:.5em;font-size:.7em;font-style:normal;color:var(--acc2);border:1px solid var(--acc2);border-radius:99px;padding:0 .5em;vertical-align:middle}
+.pts{display:flex;gap:.35em}
+.pts button{all:unset;box-sizing:border-box;width:2.4em;height:2.4em;min-width:44px;min-height:44px;border-radius:.6em;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:1.05em;cursor:pointer;color:var(--muted);background:var(--panel)}
+.pts button:hover{border-color:var(--muted);color:var(--ink)}
+.pts button.on{background:var(--acc2);border-color:var(--acc2);color:#062514}
+.pts button.on.z{background:var(--panel2);border-color:var(--muted);color:var(--ink)}
+/* board */
+.bwrap{max-width:46em;width:100%;margin:0 auto}
+.bh{font:2.4em "DM Serif Display",serif;font-weight:400;margin-bottom:.4em;text-align:center}
+.board{list-style:none;padding:0;margin:0}
+.board li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto 2.6em;align-items:center;gap:.7em;padding:.55em .3em;border-top:1px solid var(--line);font-size:1.15em}
+.board li:first-child{border-top:0}
+.board .pl{font-weight:700;color:var(--muted)}
+.board .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .g{font-weight:700;color:var(--acc2);font-size:.9em}
+.board .s{font:1.5em/1 "DM Serif Display",serif;text-align:right}
+.board li.me{background:var(--panel2);border-radius:.5em}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;align-items:end;max-width:44em;width:100%;margin:0 auto}
+.pod{text-align:center}
+.pod .nm{font:1.6em/1.1 "DM Serif Display",serif;margin-bottom:.3em;overflow-wrap:anywhere}
+.pod .blk{background:var(--panel2);border:1px solid var(--line);border-bottom:0;border-radius:.8em .8em 0 0;display:grid;place-items:center;font:2.4em "DM Serif Display",serif}
+.pod.p1 .blk{background:var(--gold);color:#1a1606;border-color:var(--gold);height:6em}.pod.p2 .blk{height:4.4em}.pod.p3 .blk{height:3.2em}
+.pod small{display:block;font:600 .38em "Inter Tight",sans-serif}
+/* phone */
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.ptime{font-weight:700;border:2px solid var(--acc);border-radius:.6em;padding:.1em .6em;min-width:3em;text-align:center}
+.ptime.low{background:var(--acc)}
+.pq{font:1.45em/1.25 "DM Serif Display",serif}
+.phint{color:var(--gold);font-size:.95em}
+form{display:grid;gap:.8em}
+.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.8em}
+.big{font:1.9em/1.15 "DM Serif Display",serif}
+.mine{background:var(--bg2);border:1px solid var(--line);border-radius:.8em;padding:.7em 1em;font-weight:600;width:100%;overflow-wrap:anywhere}
+.gain{font:4em/1 "DM Serif Display",serif;color:var(--acc2)}
+.gain.z{color:var(--muted)}
+.stat{display:flex;gap:.8em;width:100%}
+.stat div{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:.8em;padding:.7em;text-align:center}
+.stat b{display:block;font:2.1em/1 "DM Serif Display",serif}
+@media (max-width:760px){.lobby,.gr{grid-template-columns:minmax(0,1fr)}.qs1{font-size:2.2em}.qs2{font-size:1.9em}.qs3,.qs4{font-size:1.6em}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg id="lanes" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-<main id="app"><p class="title">Laadin…</p></main>
+<main id="app"><p class="muted">Laadin…</p></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
+/* ============ SEADISTUS ============ */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDagLeUEEDqd1dVJayFP2YQVAMzPRYqIFE",
   authDomain: "jouluohtu-viktoriin.firebaseapp.com",
@@ -121,21 +143,42 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "1030366740230",
   appId: "1:1030366740230:web:54e56fbf67d9996b486887"
 };
-
+const TITLE = 'Mälumäng';
+const SUBTITLE = 'Jõuluõhtu';
+/* ============ KÜSIMUSED ============
+   q = küsimus, a = õige vastus (näeb ainult hindamisel),
+   h = vihje (näidatakse küsimuse all), n = märkus saatejuhile hindamiseks */
 const Q=[
-{c:'Sport',q:'Miks on maratoni pikkus just 42,195 km?',o:['1908. aasta Londoni olümpial pikendati rada, et finiš jääks kuningliku looži ette','Täpselt nii pika maa jooksis Kreeka sõdur Maratonist Ateenasse','See võrdub täpselt 100 staadioniringiga','Nii otsustati esimestel tänapäeva olümpiamängudel 1896. aastal'],a:0,e:'Varasemad maratonid olid umbes 40 km pikad. Londonis 1908 pandi start Windsori lossi juurde ja finiš kuningliku looži ette – kokku tuli 26 miili ja 385 jardi. Ametlikuks pikkuseks sai see 1921. aastal.'},
-{c:'Varia',q:'Mitu südant on kaheksajalal?',o:['Üks','Kaks','Kolm','Kaheksa – iga kombitsa jaoks üks'],a:2,e:'Kaks südant pumpavad verd läbi lõpuste ja kolmas ülejäänud kehasse. Kaheksajala veri on pealegi sinine, sest hapnikku kannab vaserikas hemotsüaniin.'},
-{c:'Sport',q:'Millega tegi Kristjan Palusalu 1936. aasta Berliini olümpial ajalugu?',o:['Võitis raskekaalu kulla nii vabamaadluses kui ka kreeka-rooma maadluses','Tõi Eestile esimese olümpiakulla','Võitis kulla nii maadluses kui ka tõstmises','Võitis ühtedel mängudel neli medalit'],a:0,e:'Palusalu võitis Berliinis raskekaalu kulla mõlemas maadlusstiilis. Eesti esimese olümpiakulla tõi aga tõstja Alfred Neuland juba 1920. aastal Antwerpenis.'},
-{c:'Varia',q:'Milline neist on botaaniliselt mari?',o:['Maasikas','Vaarikas','Banaan','Kirss'],a:2,e:'Botaanikas on mari vili, mis areneb ühest sigimikust ja mille seemned on viljalihas – nagu banaan, tomat ja avokaado. Maasika „seemned“ on tegelikult pisikesed pähklikesed tema pinnal.'},
-{c:'Sport',q:'Mida kasutati esimeste korvpallikorvidena?',o:['Virsikukorve','Kalavõrke','Õllevaate','Raudrõngaid'],a:0,e:'James Naismith leiutas korvpalli 1891. aastal USA-s Springfieldis. Korvidel oli põhi all, nii et palli tuli pärast igat tabamust välja õngitseda. Põhi lõigati välja alles hiljem.'},
-{c:'Varia',q:'Kui kaua kestis ajaloo lühimaks peetav sõda – Briti-Sansibari sõda 1896. aastal?',o:['Umbes 40 minutit','Umbes 6 tundi','3 päeva','2 nädalat'],a:0,e:'Briti laevad avasid tule hommikul kell 9.02 ja kõik oli läbi hinnanguliselt 38–45 minutiga. Britid ei tunnustanud uut sultanit, kes oli võimu haaranud, ja nõudsid tema lahkumist.'},
-{c:'Sport',q:'Miks hoitakse jäähoki litreid enne mängu külmas?',o:['Et need põrkaksid vähem ja libiseksid ühtlasemalt','Et värv ei kuluks','Et need oleksid kergemad','Et kohtunik saaks neid kaaluda'],a:0,e:'Külmutatud kummiketas on kõvem ja püsib jääl paremini. NHL-is hoitakse litreid umbes −10 °C juures ning mängu ajal vahetatakse neid korduvalt, sest soojenenud litter hakkab hüplema.'},
-{c:'Varia',q:'Kumb sündmus on ajaliselt Kleopatrale lähemal?',o:['Gizeh’ suure püramiidi valmimine','Esimese inimese maandumine Kuule'],a:1,e:'Kleopatra suri 30 eKr. Suur püramiid valmis umbes 2560 eKr ehk enam kui 2500 aastat varem, Kuule maanduti 1969 ehk umbes 2000 aastat pärast teda.'},
-{c:'Sport',q:'Miks on olümpiarõngad just sinine, kollane, must, roheline ja punane?',o:['Iga värv tähistab üht maailmajagu','Koos valge taustaga leidus vähemalt üks neist värvidest iga tolleaegse riigi lipul','Need olid esimeste olümpiavõitjate riikide värvid','Need värvid olid trükkimiseks kõige odavamad'],a:1,e:'Pierre de Coubertin kujundas sümboli 1913. aastal. Viis põimunud rõngast tähistavad küll viit asustatud maailmajagu, kuid ühtegi värvi pole ühelegi neist määratud – see on levinud müüt.'},
-{c:'Varia',q:'Mis juhtub Eiffeli torniga palaval suvepäeval?',o:['See kasvab kuni umbes 15 cm kõrgemaks','See kaldub Seine’i poole üle meetri','Selle värv muutub märgatavalt heledamaks','Mitte midagi – teras soojusele ei reageeri'],a:0,e:'Teras paisub soojaga. Lisaks kaldub torni tipp mõne sentimeetri võrra päikesest eemale, sest päikesepoolne külg paisub rohkem kui varjupoolne.'}
+{q:'1801. aastal Riias sündinud noormees elas vaid 21-aastaseks ja tema luuletused avaldati alles umbes 100 aastat hiljem. Tema sünnipäeval tähistame nüüd midagi. Mida?',a:'Emakeelepäeva (K. J. Peterson, 14. märts)'},
+{q:'Eesti vanim eestikeelne teater kannab nime, mis kuulus jumalale, keda tegelikult ei olnud: 19. sajandi kirjamehed lõid ta ise. Mis nimi?',a:'Vanemuine'},
+{q:'Sündmuse kuupäev valiti nii, et see märgiks täpselt 50 aastat ühe salajase lisaprotokolli allkirjastamisest. Mis sündmus?',a:'Balti kett (23. august 1989)'},
+{q:'Eestis on trükitud tilluke eestikeelne raamat, milles on kokku vaid 78 sõna. Need 78 sõna oskab aga peaaegu iga eestlane peast. Mis tekst on raamatus?',a:'Eesti hümni sõnad'},
+{q:'Eesti sportlased on olümpiamängudel osalenud väga järjepidevalt, isegi okupatsiooni ajal NSV Liidu koondises. Viimati juhtus nii, et ühtegi eestlast mängudel polnud, ühel taliolümpial 1970. aastatel. Millistel mängudel?',a:'1976, Innsbruck'},
+{q:'Vabadussõja ajal ei kutsutud Eesti relvajõude veel sõjaväeks ega kaitseväeks. Neil oli teine nimi, mis rõhutas, kelle oma see vägi oli. Mis nimi?',a:'Rahvavägi'},
+{q:'Eestil on olnud neli põhiseadust ja kõik neli on nimeliselt maininud üht väljaannet. Mis väljaannet?',a:'Riigi Teataja'},
+{q:'Räpina sirelite aretaja Adolf Vaigla nimetas ühe oma sireli tütarlapse järgi, kes sündis 1951. aastal ja kelle isa oli Eestisse jäänud ameeriklane. Tüdrukust sai hiljem üks Eesti armastatumaid lauljaid. Kes?',h:'1994. aastal oli ta esimene, kes esindas Eestit Eurovisioonil, lauluga „Nagu merelaine“.',a:'Silvi Vrait'},
+{q:'Eestis kasvab looduslikult ainult üks paplite perekonna liik ja seda tunneb iga eestlane, kuigi ei tea, et see on pappel. Mis puu?',a:'Harilik haab'},
+{q:'Sangastes sündinud Hermann Lerchenbaum oli USA koondises 1896. aasta esimestel tänapäeva olümpiamängudel. Ta ei võistelnud, aga sellegipoolest on tal Eesti spordiloos eriline koht. Mis koht?',a:'Esimene eestlane olümpiamängudel'},
+{q:'Kui AS Viisnurk lõpetas 2004. aastal Pärnus suusatootmise, müüdi seadmed ja liinid ühele Austria suusahiiule, kes kolis need oma Lääne-Ukrainas asuvasse tehasesse. See Ukraina vabrik sai 1940. aastatel alguse mööblitehasena, kuid toodab tänapäeval suurema osa selle Austria brändi suuskadest. Nimetage nii see Eesti suusabränd, mille tootmine Pärnus lõppes, kui ka Ukraina tehas (sobib nii ametlik nimi kui ka ajalooline nimi/kaubamärk), kuhu liinid viidi.',a:'Visu ja Fischer-Mukachevo (Tisa / Tysa)',n:'Mõlemad peavad olema õiged.'},
+{q:'Euroopa Liidu riikide autonumbritel on enamasti 1–2-täheline riigitunnus. Eestil on kolmetäheline, EST. Veel kolmel EL riigil on samuti kolmetäheline. Millised riigid?',a:'Soome (FIN), Iirimaa (IRL), Sloveenia (SLO)'},
+{q:'1625. aastal sai Saksamaa hansalinna Stralsundi Maarja kirikust (151 m) maailma kõrgeim ehitis. Ta sai selle tiitli aga alles pärast seda, kui eelmise rekordiomaniku torni lõi pikne ja see maha põles. Millist kirikut peeti aastatel 1549–1625 maailma kõrgeimaks ehitiseks?',a:'Tallinna Oleviste kirik'},
+{q:'2006. aasta Saksamaa jalgpalli MM-i maskotil, püksata lõvi Goleol, oli kaaslane – rääkiv jalgpall. Palli nimi valiti saksa kõnekeele järgi, kus see sõna tähendab slängis jalgpalli, tavakeeles aga hoopis tabletti. Eestis on see tuntud 5-täheline naisenimi ning samanimeline naistegelane on olemas ka telesarjas „Õnne 13“. Mis nimi?',a:'Pille'},
+{q:'Ühe Eesti krooni rahatähe tagaküljel oli kujutatud loodusobjekt, mille sisse valati 1970. aastatel umbes 8 tonni raudbetooni ja mille nimi pärineb tulejumal Lauritsalt. Rahatähe esiküljel oli aga Peterburi Jaani koguduse kauaaegne pastor. Nimetage kõik kolm: rahatähe väärtus, esiküljel olnud isik ja tagaküljel kujutatud loodusobjekt.',a:'10 krooni, Jakob Hurt, Tamme-Lauri tamm',n:'Punkti saamiseks peavad olema õiged kõik kolm.'},
+{q:'1870. aastal avati Eesti esimene raudtee. See algas ühest väikesest sadamalinnast, läbis Tallinna ja jõudis Narva kaudu Peterburi lähedale. Mis linnast see algas?',a:'Paldiski'},
+{q:'See ralli algas 1953. aastal kuninganna Elizabeth II kroonimise auks ja toimub väljaspool Euroopat, kus teedel võivad ees olla ka metsloomad. Eesti sõitjad on seal korduvalt poodiumil olnud. Mis ralli?',a:'Safari ralli (Keenia)'},
+{q:'Tiit Vähi ostis 1998. aastal Umblu saare Kaberneeme lähedal. Hiljuti müüdi 29 000 euro eest ühehektarine Väheloo saar Pärispea lähedal. Ostja on varem laulnud oma saarest, mille keskel on baar. Kes ostis Väheloo saare?',a:'Nublu'},
+{q:'1913. aastal elasid ühes Euroopa linnas mõne kilomeetri raadiuses korraga Hitler, Stalin, Trotski, Tito ja Freud. Mis linnas?',a:'Viin'},
+{q:'1978. aasta Eurovisiooni ajal katkestas Jordaania televisioon ülekande ja näitas selle asemel lillepilte. Hiljem teatati Jordaania vaatajatele, et võitis Belgia, kuigi tegelikult oli Belgia teine. Miks ülekanne katkestati?',a:'Iisrael hakkas võitma'},
+{q:'Need on maailma kõige põhja- ja kõige lõunapoolsem miljonilinn. Mõlemad on nimetatud ajaloolise isiku järgi, mõlemas on peetud olümpiavõistlusi ja kumbki ei ole oma riigi pealinn. Mis linnad?',a:'Peterburi ja Melbourne'},
+{q:'Selle sõidu sooritamiseks pead ühel ja samal mäel sõitma nii palju kordi üles ja alla, et kogutõus oleks 8848 meetrit. Mis on selle sõidu nimi?',a:'Everesting'},
+{q:'1959. aastal külastas Nikita Hruštšov USA-d. Ühte kohta, kuhu ta väga minna tahtis, ameeriklased teda julgeolekukaalutlustel ei lubanud. Kuhu?',a:'Disneyland'},
+{q:'1961. aastal rajasid Kuuba võimud Guantánamo baasi ümber umbes 10 km pikkuse tõkke, et inimesed ei saaks USA baasi põgeneda. Tõke ei olnud ehitatud betoonist ega okastraadist. Millest?',a:'Kaktustest („kaktuskardin“)'},
+{q:'Kolmas Harry Potteri raamat pandi 1999. aastal Ühendkuningriigis müüki alles pärastlõunal, kell 15.45. Miks?',a:'Et lapsed ei jääks raamatu pärast koolist ära'},
+{q:'Mary Anderson leiutas 1900. aastate alguses seadme, mille Cadillac lisas 1922. aastal standardvarustusse. Mis seade?',a:'Klaasipuhastid'},
+{q:'Angola lipul on kujutatud kolm asja: täht, matšeete ja veel üks pool asja, mis erinevalt sirbist üksi kasulik ei ole. Mis?',a:'Pool hammasratast'}
 ];
 
-const app=document.getElementById('app'),LET='ABCD',N=Q.length;
+const app=document.getElementById('app'),N=Q.length;
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const params=new URLSearchParams(location.search);
 const GC=(params.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
@@ -143,20 +186,20 @@ const isHost=!GC, demo=!FIREBASE_CONFIG;
 const ls=demo?sessionStorage:localStorage;
 const st={get(k,s){try{return (s||localStorage).getItem(k)}catch(e){return null}},set(k,v,s){try{(s||localStorage).setItem(k,v)}catch(e){}}};
 const rid=n=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint32Array(n));let s='';for(const x of r)s+=c[x%c.length];return s};
-const shuf=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
+const qsize=t=>t.length<130?'qs1':t.length<230?'qs2':t.length<360?'qs3':'qs4';
+const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/[^0-9a-zäöõüšž]+/g,' ').trim();
 
+/* ---------- andmed ---------- */
 function localBackend(){
-  const K='lq-demo',bc='BroadcastChannel' in window?new BroadcastChannel('lq-demo'):null,subs=[];
+  const K='lq2-demo',bc='BroadcastChannel' in window?new BroadcastChannel('lq2-demo'):null,subs=[];
   const read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};
   const getAt=(t,p)=>p.split('/').reduce((o,k)=>o==null?undefined:o[k],t);
   const setAt=(t,p,v)=>{const ks=p.split('/');let o=t;for(let i=0;i<ks.length-1;i++){if(typeof o[ks[i]]!=='object'||o[ks[i]]===null)o[ks[i]]={};o=o[ks[i]]}const l=ks[ks.length-1];if(v===null)delete o[l];else o[l]=JSON.parse(JSON.stringify(v))};
   const fire=()=>{const t=read();subs.forEach(s=>s.cb(getAt(t,s.p)??null))};
   if(bc)bc.onmessage=fire;else addEventListener('storage',e=>{if(e.key===K)fire()});
   const write=f=>{const t=read();f(t);try{localStorage.setItem(K,JSON.stringify(t))}catch(e){}bc&&bc.postMessage(1);setTimeout(fire);return Promise.resolve()};
-  return{offset:()=>0,
-    set:(p,v)=>write(t=>setAt(t,p,v)),
-    update:(p,o)=>write(t=>{for(const k in o)setAt(t,p+'/'+k,o[k])}),
+  return{offset:()=>0,set:(p,v)=>write(t=>setAt(t,p,v)),update:(p,o)=>write(t=>{for(const k in o)setAt(t,p+'/'+k,o[k])}),
     on(p,cb){const s={p,cb};subs.push(s);setTimeout(()=>cb(getAt(read(),p)??null));return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}}};
 }
 async function fbBackend(cfg){
@@ -168,167 +211,172 @@ async function fbBackend(cfg){
     on(p,cb){const r=db.ref(p),h=s=>cb(s.val());r.on('value',h);return()=>r.off('value',h)}};
 }
 
-let B,G,code,pid,key='',unsub=null,busy=false;
+let B,G,code,pid,key='',unsub=null,busy=false,editing=false,draft='';
 const now=()=>Date.now()+B.offset();
 const path=()=>'games/'+code;
 const S=()=>(G&&G.state)||{phase:'lobby',q:0};
-const ord=i=>{const o=G&&G.meta&&G.meta.order&&G.meta.order[i];return o?Object.values(o).map(Number):Q[i].o.map((_,k)=>k)};
-const ans=(i,id)=>{const A=G&&G.answers&&G.answers[i];return A&&A[id]!=null?+A[id]:null};
-const players=()=>Object.entries((G&&G.players)||{});
-const lastShown=()=>{const s=S();return s.phase==='final'?N-1:s.phase==='reveal'?s.q:s.q-1};
+const pick=(o,i,id)=>{const A=o&&o[i];return A&&A[id]!=null?A[id]:null};
+const ans=(i,id)=>{const v=pick(G&&G.answers,i,id);return v==null||String(v).trim()===''?null:String(v)};
+const mark=(i,id)=>{const v=pick(G&&G.marks,i,id);return v==null?null:+v};
+const players=()=>Object.entries((G&&G.players)||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0));
+const lastShown=()=>{const s=S();return s.phase==='final'?N-1:s.phase==='board'?s.q:s.q-1};
+const suggest=(i,text)=>{if(!text)return false;const t=' '+norm(text)+' ';const main=norm(Q[i].a.split('(')[0]);if(main&&t.includes(' '+main+' '))return true;const w=main.split(' ').filter(x=>x.length>=5);return w.length>0&&w.some(x=>t.includes(x.slice(0,Math.max(5,x.length-2))))};
 
 function table(){
   const s=S(),m=lastShown();
-  const rows=players().map(([id,p])=>{let sc=0;for(let i=0;i<=m;i++)if(ans(i,id)===Q[i].a)sc++;
-    return{id,name:p.name||'?',s:sc,t:p.t||0,g:s.phase==='reveal'&&ans(s.q,id)===Q[s.q].a}});
+  const rows=players().map(([id,p])=>{let sc=0;for(let i=0;i<=m;i++)sc+=mark(i,id)||0;return{id,name:p.name||'?',s:sc,t:p.t||0,g:s.phase==='board'?(mark(s.q,id)||0):0}});
   rows.sort((x,y)=>y.s-x.s||x.t-y.t);
   let pl=0,prev=-1;rows.forEach((r,i)=>{if(r.s!==prev){pl=i+1;prev=r.s}r.pl=pl});
   return rows;
 }
 const boardHTML=(rows,me,max)=>{const list=max?rows.slice(0,max):rows;
-  return list.map(r=>`<li class="${r.id===me?'me':''}"><span class="pl">${r.pl}.</span><span class="nm">${esc(r.name)}</span><span class="g">${r.g?'+1':''}</span><span class="s">${r.s}</span></li>`).join('')
+  return list.map(r=>`<li class="${r.id===me?'me':''}"><span class="pl">${r.pl}.</span><span class="nm">${esc(r.name)}</span><span class="g">${r.g?'+'+r.g:''}</span><span class="s">${r.s}</span></li>`).join('')
   +(max&&rows.length>max?`<li><span></span><span class="muted">… ja veel ${rows.length-max}</span><span></span><span></span></li>`:'')
   ||'<li><span></span><span class="muted">Mängijaid veel pole</span><span></span><span></span></li>'};
 
 const SLOT={
   pcount:()=>String(players().length),
-  plist:()=>players().length?players().sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([,p])=>`<span class="chip">${esc(p.name)}</span>`).join(''):'<span class="empty">Ootame esimesi mängijaid…</span>',
-  acount:()=>{const q=S().q,n=players().length,a=players().filter(([id])=>ans(q,id)!=null).length;return `<span class="cnt">${a} / ${n}</span> vastanud`},
-  board:()=>boardHTML(table(),pid,isHost?12:0),
-  dist:()=>{const q=S().q,ps=players(),n=Math.max(1,ps.filter(([id])=>ans(q,id)!=null).length);
-    return ord(q).map((oi,k)=>{const c=ps.filter(([id])=>ans(q,id)===oi).length;return `<div class="ropt ${oi===Q[q].a?'ok':''}"><span class="L L${k}">${LET[k]}</span><span>${esc(Q[q].o[oi])}</span><b>${c}</b><div class="bar"><i style="width:${Math.round(c/n*100)}%"></i></div></div>`}).join('')},
+  plist:()=>players().length?players().map(([,p])=>`<span class="chip">${esc(p.name)}</span>`).join(''):'<span class="muted">Ootame esimesi mängijaid…</span>',
+  acount:()=>{const q=S().q,n=players().length,a=players().filter(([id])=>ans(q,id)!=null).length;return `<span class="cnt">${a} / ${n}</span><span class="muted">vastanud</span>`},
+  alist:()=>{const q=S().q,ps=players();if(!ps.length)return '<li><span class="muted">Mängijaid pole</span></li>';
+    return ps.map(([id,p])=>{const a=ans(q,id),m=mark(q,id);
+      return `<li class="${m>0?'got':''}"><div class="who"><b>${esc(p.name)}</b><span class="atext ${a?'':'none'}">${a?esc(a):'vastus puudub'}${a&&suggest(q,a)?'<em class="sug">sarnane</em>':''}</span></div>
+      <div class="pts">${[0,1,2,3].map(v=>`<button data-pid="${esc(id)}" data-v="${v}" class="${m===v?'on'+(v===0?' z':''):''}" aria-label="${v} punkti">${v}</button>`).join('')}</div></li>`}).join('')},
+  gcount:()=>{const q=S().q,ps=players(),d=ps.filter(([id])=>mark(q,id)!=null).length;return `<span class="cnt">${d} / ${ps.length}</span><span class="muted">hinnatud</span>`},
+  board:()=>boardHTML(table(),pid,isHost?14:0),
   podium:()=>{const r=table(),top=[r[1],r[0],r[2]],cls=['p2','p1','p3'];
     return top.map((x,i)=>x?`<div class="pod ${cls[i]}"><div class="nm">${esc(x.name)}</div><div class="blk"><span>${x.pl}.<small>${x.s} p</small></span></div></div>`:'<div></div>').join('')},
-  mystats:()=>{const r=table(),me=r.find(x=>x.id===pid);return me?`<div><b>${me.s}</b>punkti</div><div><b>${me.pl}.</b>koht ${r.length}-st</div>`:''},
+  mystats:()=>{const r=table(),me=r.find(x=>x.id===pid);return me?`<div><b>${me.s}</b>punkti kokku</div><div><b>${me.pl}.</b>koht ${r.length}-st</div>`:''},
 };
 function patch(){app.querySelectorAll('[data-slot]').forEach(el=>{const h=SLOT[el.dataset.slot]();if(el._h!==h){el.innerHTML=h;el._h=h}})}
 
+/* ---------- saatejuht (teler) ---------- */
 const joinURL=()=>location.origin+location.pathname+'?g='+code;
-const qHead=q=>`<div><span class="pill">Küsimus ${q+1} / ${N}</span><span class="pill ${Q[q].c}">${Q[q].c}</span></div>`;
+const tagQ=q=>`<span class="tag">Küsimus <b>${q+1}</b> / ${N}</span>`;
+const hbar=()=>S().phase==='lobby'?'':`<div class="hbar"><div class="mini"><div id="qr2"></div><span>Hilinejad: skänni ja liitu<br><b>Kood ${esc(code)}</b></span></div><button class="rbtn" id="restartb">↺ Alusta otsast</button></div>`;
 const HV={
-  lobby:()=>`<header class="top"><h1 class="title">Spordi- ja variaviktoriin</h1><span class="code">Mängu kood<b>${esc(code)}</b></span></header>
+  lobby:()=>`<header class="hd"><div class="brand"><span class="logo">?</span><div><h1>${esc(TITLE)}</h1><p>${esc(SUBTITLE)} · ${N} küsimust</p></div></div><span class="code">Mängu kood<b>${esc(code)}</b></span></header>
   <div class="lobby">
-    <div class="card join"><div id="qr"></div><p class="big">Skänni QR-kood telefoniga ja kirjuta oma nimi</p><p class="url">${esc(joinURL())}</p></div>
-    <div class="card players"><h2>Mängijad: <span data-slot="pcount"></span></h2><div class="chips" data-slot="plist"></div>
-      <div class="setrow"><label for="tsel">Aeg vastamiseks</label><select id="tsel">${[[20,'20 sekundit'],[30,'30 sekundit'],[45,'45 sekundit'],[60,'60 sekundit'],[0,'Ilma ajata']].map(([v,t])=>`<option value="${v}" ${((G.meta&&G.meta.timer)??30)==v?'selected':''}>${t}</option>`).join('')}</select></div>
-      <button class="btn" id="startb">Alusta mängu →</button></div>
+    <section class="panel join"><div id="qr"></div><p class="lead">Skänni QR-kood ja kirjuta oma nimi</p><p class="url">${esc(joinURL())}</p></section>
+    <section class="panel players"><h2>Mängijad: <span data-slot="pcount"></span></h2><div class="chips" data-slot="plist"></div>
+      <div class="setrow"><label for="tsel">Vastamise aeg</label><select id="tsel">${[[45,'45 sekundit'],[60,'1 minut'],[90,'1,5 minutit'],[120,'2 minutit'],[0,'Ilma ajata']].map(([v,t])=>`<option value="${v}" ${((G.meta&&G.meta.timer)??60)==v?'selected':''}>${t}</option>`).join('')}</select></div>
+      <button class="btn" id="startb">Alusta mängu →</button></section>
   </div>
-  ${demo?`<p class="demo"><b>Demorežiim:</b> mäng töötab praegu ainult selles brauseris.</p>`:''}
+  ${demo?`<p class="demo"><b>Demorežiim:</b> töötab ainult selles brauseris. <a href="${esc(joinURL())}" target="_blank" rel="noopener">Ava mängija vaade uues vahelehes</a>.</p>`:''}
   <div class="foot"><span></span><button class="link" id="newg">Alusta täiesti uut mängu (uus kood)</button></div>`,
-  question:()=>{const q=S().q;return `<header class="top">${qHead(q)}${S().endsAt?'<div class="timer" data-timer></div>':''}</header>
-  <h2 class="q">${esc(Q[q].q)}</h2>
-  <div class="opts">${ord(q).map((oi,k)=>`<div class="opt"><span class="L L${k}">${LET[k]}</span><span>${esc(Q[q].o[oi])}</span></div>`).join('')}</div>
-  <div class="foot"><span data-slot="acount"></span><button class="btn alt" id="revb">Näita vastust</button></div>`},
-  reveal:()=>{const q=S().q;return `<header class="top">${qHead(q)}<span class="code">Õige vastus</span></header>
-  <div class="rev">
-    <div class="card"><h2 class="rq">${esc(Q[q].q)}</h2><div data-slot="dist"></div><p class="exp">${esc(Q[q].e)}</p></div>
-    <div class="card"><h3 class="bh">Punktid</h3><ol class="board" data-slot="board"></ol></div>
+  question:()=>{const q=S().q,x=Q[q];return `<div class="qhead">${tagQ(q)}${S().endsAt?'<div class="timer" data-timer></div>':''}</div>
+  <div class="qwrap"><h2 class="q ${qsize(x.q)}">${esc(x.q)}</h2>${x.h?`<p class="hint"><b>Vihje:</b> ${esc(x.h)}</p>`:''}</div>
+  <div class="foot"><span data-slot="acount"></span><button class="btn ghost" id="closeb">Lõpeta vastamine</button></div>`},
+  grading:()=>{const q=S().q,x=Q[q];return `<div class="gr">
+    <section class="panel">${tagQ(q)}<p class="qsmall">${esc(x.q)}</p><div class="ans"><span>Õige vastus</span><b>${esc(x.a)}</b>${x.n?`<p class="note">${esc(x.n)}</p>`:''}</div></section>
+    <section class="panel"><div class="ghead"><h3>Vastused</h3><span class="muted">Vali iga vastuse punktid: 0–3</span></div><ul class="alist" data-slot="alist"></ul></section>
   </div>
-  <div class="foot"><span></span><button class="btn" id="nextb">${q<N-1?'Järgmine küsimus →':'Lõpptulemused →'}</button></div>`},
-  final:()=>`<header class="top"><h1 class="title">Lõpptulemused</h1></header>
+  <div class="foot"><span data-slot="gcount"></span><button class="btn" id="boardb">Näita punkte →</button></div>`},
+  board:()=>{const q=S().q;return `<div class="bwrap"><h2 class="bh">Punktid pärast ${q+1}. küsimust</h2><section class="panel"><ol class="board" data-slot="board"></ol></section></div>
+  <div class="foot"><span class="muted">Õige vastus oli: <b style="color:var(--ink)">${esc(Q[q].a)}</b></span><button class="btn" id="nextb">${q<N-1?'Järgmine küsimus →':'Lõpptulemused →'}</button></div>`},
+  final:()=>`<h2 class="bh">Lõpptulemused</h2>
   <div class="podium" data-slot="podium"></div>
-  <div class="card" style="max-width:46em;width:100%;margin:0 auto"><ol class="board" data-slot="board"></ol></div>
+  <section class="panel bwrap"><ol class="board" data-slot="board"></ol></section>
   <div class="foot"><button class="link" id="newg">Uus mäng uue koodiga</button><button class="btn" id="againb">Mängi uuesti samade mängijatega ↻</button></div>`
 };
-const hbar=()=>S().phase==='lobby'?'':`<div class="hbar"><div class="mini"><div id="qr2"></div><span>Hilinejad: skänni ja liitu<br><b>Kood ${esc(code)}</b></span></div><button class="rbtn" id="restartb">↺ Alusta otsast</button></div>`;
-function restart(){B.update(path(),{answers:null,'meta/order':Q.map(x=>shuf(x.o.length)),state:{phase:'lobby',q:0}})}
+function restart(){B.update(path(),{answers:null,marks:null,state:{phase:'lobby',q:0}})}
 function hostRender(){
   if(G===undefined)return;
   if(G===null){newGame();return}
   const s=S(),k=s.phase+':'+s.q;
-  if(k!==key){key=k;busy=false;app.innerHTML=hbar()+HV[s.phase]();hostBind();tick()}
+  if(k!==key){key=k;busy=false;app.innerHTML=hbar()+HV[s.phase]();hostBind();tick();window.scrollTo(0,0)}
   patch();checkAuto();
 }
 function hostBind(){
   const on=(id,f)=>{const el=document.getElementById(id);if(el)el.onclick=f};
   const qr=document.getElementById('qr');
-  if(qr){if(window.QRCode){new QRCode(qr,{text:joinURL(),width:480,height:480,colorDark:'#141824',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else qr.innerHTML='<p class="muted" style="line-height:1.4">QR-koodi ei saanud laadida.<br>Kasuta allolevat aadressi.</p>'}
+  if(qr){if(window.QRCode){new QRCode(qr,{text:joinURL(),width:480,height:480,colorDark:'#111316',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else qr.innerHTML='<p style="color:#111;line-height:1.4;padding:1em">QR-koodi ei saanud laadida.<br>Kasuta allolevat aadressi.</p>'}
   const q2=document.getElementById('qr2');
-  if(q2&&window.QRCode)new QRCode(q2,{text:joinURL(),width:220,height:220,colorDark:'#141824',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  if(q2&&window.QRCode)new QRCode(q2,{text:joinURL(),width:220,height:220,colorDark:'#111316',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   const rb=document.getElementById('restartb');
   if(rb)rb.onclick=()=>{if(!rb.classList.contains('warn')){rb.classList.add('warn');rb.textContent='Kindel? Vajuta uuesti';setTimeout(()=>{rb.classList.remove('warn');rb.textContent='↺ Alusta otsast'},3500);return}restart()};
   const ts=document.getElementById('tsel');if(ts)ts.onchange=()=>B.set(path()+'/meta/timer',+ts.value);
   on('startb',()=>goQ(0));
-  on('revb',reveal);
+  on('closeb',closeQ);
+  on('boardb',()=>B.set(path()+'/state',{phase:'board',q:S().q}));
   on('nextb',()=>{const q=S().q;q<N-1?goQ(q+1):B.set(path()+'/state',{phase:'final',q})});
   on('newg',()=>{const old=code;newGame().then(()=>B.set('games/'+old,null))});
   on('againb',restart);
 }
-function goQ(i){const t=(G.meta&&G.meta.timer)??30;B.set(path()+'/state',{phase:'question',q:i,endsAt:t?now()+t*1000+600:0})}
-function reveal(){if(busy)return;busy=true;const s=S();B.set(path()+'/state',{phase:'reveal',q:s.q})}
+function goQ(i){const t=(G.meta&&G.meta.timer)??60;B.set(path()+'/state',{phase:'question',q:i,endsAt:t?now()+t*1000+600:0})}
+function closeQ(){if(busy)return;busy=true;B.set(path()+'/state',{phase:'grading',q:S().q})}
 function checkAuto(){
   const s=S();if(s.phase!=='question'||busy)return;
   const ps=players(),all=ps.length>0&&ps.every(([id])=>ans(s.q,id)!=null);
-  if(all){busy=true;setTimeout(()=>{busy=false;if(S().phase==='question'&&S().q===s.q)reveal()},1200)}
-  else if(s.endsAt&&now()>s.endsAt+400)reveal();
+  if(all){busy=true;setTimeout(()=>{busy=false;if(S().phase==='question'&&S().q===s.q){const ok=players().every(([id])=>ans(s.q,id)!=null);if(ok)closeQ()}},2500)}
+  else if(s.endsAt&&now()>s.endsAt+400)closeQ();
 }
 async function newGame(){
-  code=rid(4);st.set('lq-host',code,ls);key='';
-  await B.set(path(),{meta:{order:Q.map(x=>shuf(x.o.length)),created:Date.now(),timer:30},state:{phase:'lobby',q:0}});
+  code=rid(4);st.set('lq2-host',code,ls);key='';
+  await B.set(path(),{meta:{created:Date.now(),timer:60},state:{phase:'lobby',q:0}});
   listen(hostRender);
 }
 function listen(r){if(unsub)unsub();G=undefined;unsub=B.on(path(),v=>{G=v;r()})}
+app.addEventListener('click',e=>{const b=e.target.closest('.pts button');if(!b||!isHost)return;const s=S();if(s.phase!=='grading')return;
+  const id=b.dataset.pid,v=+b.dataset.v;B.set(path()+'/marks/'+s.q+'/'+id,mark(s.q,id)===v?null:v)});
 
+/* ---------- mängija (telefon) ---------- */
 const late=()=>{const s=S();return s.phase==='question'&&s.endsAt&&now()>s.endsAt};
 function pKey(){
   if(G===null)return'none';
   const me=(G.players||{})[pid];if(!me)return'join';
-  const s=S();if(s.phase==='question'){const a=ans(s.q,pid);return 'question:'+s.q+':'+(a!=null?'done':late()?'late':'open')}
+  const s=S();
+  if(s.phase==='question'){const a=ans(s.q,pid);return 'question:'+s.q+':'+(late()?(a!=null?'done':'late'):(editing||a==null?'open':'done'))}
   return s.phase+':'+s.q;
 }
 const PV={
-  none:()=>`<h1 class="title">Viktoriin</h1><div class="card center"><p class="big">Mängu koodiga ${esc(GC)} ei leitud.</p><p class="muted">Skänni teleris olev QR-kood uuesti.</p></div>`,
-  join:()=>`<h1 class="title">Spordi- ja variaviktoriin</h1>
-  <form class="card" id="jf"><label for="nm">Sinu nimi</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Näiteks Mari" required>
+  none:()=>`<div class="brand"><span class="logo">?</span><h1>${esc(TITLE)}</h1></div><div class="panel center"><p class="big">Mängu koodiga ${esc(GC)} ei leitud.</p><p class="muted">Skänni teleris olev QR-kood uuesti.</p></div>`,
+  join:()=>`<div class="brand"><span class="logo">?</span><div><h1>${esc(TITLE)}</h1><p>${esc(SUBTITLE)}</p></div></div>
+  <form class="panel" id="jf"><label for="nm">Sinu nimi</label><input id="nm" maxlength="20" autocomplete="nickname" placeholder="Näiteks Mari" required>
   <button class="btn" type="submit">Liitu mänguga →</button><p class="muted" style="font-size:14px">Mängu kood ${esc(GC)}</p></form>`,
-  lobby:()=>{const me=G.players[pid];return `<h1 class="title">Oled mängus!</h1><div class="card center"><p class="big">Tere, ${esc(me.name)}!</p><p class="muted">Vaata telerit – mäng algab kohe. Küsimused ilmuvad siia sinu telefoni.</p><p>Mängijaid praegu: <b data-slot="pcount"></b></p></div>`},
-  question:k=>{const q=S().q,st=k.split(':')[2];
-    const head=`<div class="pmeta"><span>Küsimus ${q+1} / ${N}</span>${S().endsAt?'<span class="ptime" data-timer></span>':''}</div><h2 class="pq">${esc(Q[q].q)}</h2>`;
-    if(st==='done'){const a=ans(q,pid),k2=ord(q).indexOf(a);return head+`<div class="card center"><span class="L L${k2}" style="font-size:2em">${LET[k2]}</span><p class="big">Vastus saadetud!</p><p class="muted">${esc(Q[q].o[a])}</p><p class="muted">Ootame teisi… õige vastus tuleb telerisse.</p></div>`}
-    if(st==='late')return head+`<div class="card center"><p class="big">Aeg sai otsa</p><p class="muted">Seekord jäi vastus andmata. Ootame õiget vastust.</p></div>`;
-    return head+`<div class="pbtns">${ord(q).map((oi,k)=>`<button class="pbtn L${k}" data-o="${oi}"><span class="L">${LET[k]}</span><span>${esc(Q[q].o[oi])}</span></button>`).join('')}</div>`},
-  reveal:()=>{const q=S().q,a=ans(q,pid),ok=a===Q[q].a,kc=ord(q).indexOf(Q[q].a);
-    return `<div class="pmeta"><span>Küsimus ${q+1} / ${N}</span></div><div class="card center">
-    <p class="verdict ${ok?'ok':'bad'}">${ok?'Õige! +1':a==null?'Vastus jäi andmata':'Seekord mitte'}</p>
-    <p>Õige vastus: <span class="L L${kc}" style="vertical-align:middle">${LET[kc]}</span> ${esc(Q[q].o[Q[q].a])}</p>
-    <div class="stat" data-slot="mystats"></div><p class="muted">Järgmine küsimus tuleb peagi.</p></div>`},
-  final:()=>`<h1 class="title">Mäng läbi!</h1><div class="card center"><div class="stat" data-slot="mystats"></div><p class="muted">Lõpptabel on teleris.</p></div>
-  <div class="card"><h3 class="bh">Tulemused</h3><ol class="board" data-slot="board"></ol></div>`
+  lobby:()=>{const me=G.players[pid];return `<div class="brand"><span class="logo">?</span><div><h1>Oled mängus</h1><p>${esc(SUBTITLE)}</p></div></div><div class="panel center"><p class="big">Tere, ${esc(me.name)}!</p><p class="muted">Vaata telerit, mäng algab kohe. Küsimused tulevad siia ja vastuse kirjutad ise.</p><p>Mängijaid praegu: <b data-slot="pcount"></b></p></div>`},
+  question:k=>{const q=S().q,x=Q[q],stt=k.split(':')[2],a=ans(q,pid);
+    const head=`<div class="ptop">${tagQ(q)}${S().endsAt?'<span class="ptime" data-timer></span>':''}</div><p class="pq">${esc(x.q)}</p>${x.h?`<p class="phint"><b>Vihje:</b> ${esc(x.h)}</p>`:''}`;
+    if(stt==='done')return head+`<div class="panel center"><p class="big">Vastus saadetud ✓</p><div class="mine">${esc(a)}</div><button class="btn ghost" id="editb">Muuda vastust</button><p class="muted">Vastust saab muuta, kuni aeg on läbi.</p></div>`;
+    if(stt==='late')return head+`<div class="panel center"><p class="big">Aeg sai otsa</p><p class="muted">Seekord jäi vastus andmata.</p></div>`;
+    return head+`<form class="panel" id="af"><label for="ans">Sinu vastus</label><textarea id="ans" maxlength="160" rows="3" placeholder="Kirjuta vastus siia" autocomplete="off">${esc(a||draft)}</textarea><button class="btn" type="submit">Saada vastus</button></form>`},
+  grading:()=>{const q=S().q,a=ans(q,pid);return `<div class="ptop">${tagQ(q)}</div><div class="panel center"><p class="big">Saatejuht hindab vastuseid…</p><p class="muted">Sinu vastus:</p><div class="mine">${a?esc(a):'<span class="muted">vastus puudub</span>'}</div></div>`},
+  board:()=>{const q=S().q,m=mark(q,pid)||0;return `<div class="ptop">${tagQ(q)}</div><div class="panel center"><p class="muted">Sellest küsimusest said</p><p class="gain ${m?'':'z'}">+${m}</p><p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(Q[q].a)}</b></p><div class="stat" data-slot="mystats"></div></div>`},
+  final:()=>`<div class="brand"><span class="logo">?</span><h1>Mäng läbi!</h1></div><div class="panel center"><div class="stat" data-slot="mystats"></div><p class="muted">Lõpptabel on teleris.</p></div>
+  <section class="panel"><ol class="board" data-slot="board"></ol></section>`
 };
 function playerRender(){
   if(G===undefined)return;
   const k=pKey();
-  if(k!==key){key=k;const v=k.split(':')[0];app.innerHTML=PV[v](k);playerBind();tick()}
+  if(k!==key){const ta=document.getElementById('ans');if(ta)draft=ta.value;key=k;const v=k.split(':')[0];app.innerHTML=PV[v](k);playerBind();tick()}
   patch();
 }
 function playerBind(){
   const f=document.getElementById('jf');
-  if(f)f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('nm').value.trim().slice(0,20);if(!n)return;
-    f.querySelector('button').disabled=true;B.set(path()+'/players/'+pid,{name:n,t:Date.now()})};
-  app.querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>{
-    const s=S();if(s.phase!=='question'||ans(s.q,pid)!=null||late())return;
-    app.querySelectorAll('.pbtn').forEach(x=>x.disabled=true);
-    B.set(path()+'/answers/'+s.q+'/'+pid,+b.dataset.o);
-  });
+  if(f)f.onsubmit=e=>{e.preventDefault();const n=document.getElementById('nm').value.trim().slice(0,20);if(!n)return;f.querySelector('button').disabled=true;B.set(path()+'/players/'+pid,{name:n,t:Date.now()})};
+  const af=document.getElementById('af');
+  if(af)af.onsubmit=e=>{e.preventDefault();const s=S();if(s.phase!=='question'||late())return;const v=document.getElementById('ans').value.trim().slice(0,160);if(!v)return;
+    editing=false;draft='';af.querySelector('button').disabled=true;B.set(path()+'/answers/'+s.q+'/'+pid,v).then(()=>playerRender())};
+  const eb=document.getElementById('editb');if(eb)eb.onclick=()=>{editing=true;playerRender()};
 }
 
+/* ---------- taimer ---------- */
+let lastQ=-1;
 function tick(){
   if(!B||!G)return;
   const s=S();
-  app.querySelectorAll('[data-timer]').forEach(el=>{const left=Math.min((G.meta&&G.meta.timer)||999,Math.max(0,Math.ceil((s.endsAt-now())/1000)));el.textContent=left;el.classList.toggle('low',left<=5)});
+  if(!isHost&&s.q!==lastQ){lastQ=s.q;editing=false;draft=''}
+  app.querySelectorAll('[data-timer]').forEach(el=>{const left=Math.min((G.meta&&G.meta.timer)||999,Math.max(0,Math.ceil((s.endsAt-now())/1000)));el.textContent=left;el.classList.toggle('low',left<=10)});
   if(isHost)checkAuto();else if(pKey()!==key)playerRender();
 }
 setInterval(tick,250);
 
-{let g='';for(let n=0;n<7;n++){const p=60+n*34;g+=`<rect x="${p}" y="${p}" width="${1200-2*p}" height="${800-2*p}" rx="${340-n*34}" fill="none" stroke="#fff" stroke-opacity="${n%6===0?.28:.16}" stroke-width="${n%6===0?4:2.5}"/>`}
-g+='<line x1="560" y1="60" x2="560" y2="264" stroke="#fff" stroke-opacity=".35" stroke-width="6"/>';document.getElementById('lanes').innerHTML=g}
-
 (async()=>{
   try{B=demo?localBackend():await fbBackend(FIREBASE_CONFIG)}
-  catch(e){app.innerHTML='<h1 class="title">Viga</h1><div class="card"><p>Ühendust andmebaasiga ei õnnestunud luua. Kontrolli internetiühendust ja proovi lehte uuesti laadida.</p></div>';return}
+  catch(e){app.innerHTML='<div class="panel"><p class="big">Viga</p><p>Ühendust andmebaasiga ei õnnestunud luua. Kontrolli internetiühendust ja laadi leht uuesti.</p></div>';return}
   if(isHost){
     document.body.classList.add('tv');
-    code=st.get('lq-host',ls);
+    code=st.get('lq2-host',ls);
     if(code){listen(hostRender)}else{await newGame()}
   }else{
     code=GC;pid=st.get('lq-pid-'+code,ls);if(!pid){pid=rid(10);st.set('lq-pid-'+code,pid,ls)}
