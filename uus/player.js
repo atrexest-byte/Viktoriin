@@ -58,7 +58,7 @@ async function startPlayer(root, code) {
     const s = S();
     if (s.pause) return 'pause';
     if (s.phase === 'question') { const a = Game.ans(G, s.q, pid); return 'question:' + s.q + ':' + (late() ? (a != null ? 'done' : 'late') : (editing || a == null ? 'open' : 'done')) + ':' + (s.vid && s.vid.s !== 'done' ? 'v' : ''); }
-    if (s.phase === 'grading') return 'grading:' + s.q + ':' + (Game.mark(G, s.q, pid) == null ? 0 : 1);
+    if (s.phase === 'grading' || s.phase === 'board') return 'grading:' + s.q + ':' + (Game.mark(G, s.q, pid) == null ? 0 : 1);
     if (s.phase === 'vote') return 'vote:' + (G.votes && G.votes[pid] != null && !vEdit ? 1 : 0);
     return (s.phase || 'lobby') + ':' + s.q;
   }

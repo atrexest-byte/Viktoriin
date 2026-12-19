@@ -259,10 +259,10 @@ const Game = {
   jok: (G, id, i) => !!(G && G.jokers && G.jokers[id] && G.jokers[id][i]),
   jokUsed: (G, id) => Object.values((G && G.jokers && G.jokers[id]) || {}).filter(Boolean).length,
   pts: (G, i, id) => (Game.mark(G, i, id) || 0) * (Game.jok(G, id, i) ? 2 : 1),
-  lastScored: G => { const s = Game.S(G); if (['vote', 'voteres', 'reveal', 'credits', 'end'].includes(s.phase)) return Game.N(G) - 1; return s.phase === 'grading' ? s.q : s.q - 1; },
+  lastScored: G => { const s = Game.S(G); if (['vote', 'voteres', 'reveal', 'credits', 'end'].includes(s.phase)) return Game.N(G) - 1; return s.phase === 'grading' || s.phase === 'board' ? s.q : s.q - 1; },
   table(G, upto) {
     const m = upto ?? Game.lastScored(G), s = Game.S(G);
-    const rows = Game.players(G).map(([id, p]) => { let sc = 0; for (let i = 0; i <= m; i++) sc += Game.pts(G, i, id); return { id, p, name: p.name || '?', s: sc, t: p.t || 0, g: s.phase === 'grading' ? Game.pts(G, s.q, id) : 0 }; });
+    const rows = Game.players(G).map(([id, p]) => { let sc = 0; for (let i = 0; i <= m; i++) sc += Game.pts(G, i, id); return { id, p, name: p.name || '?', s: sc, t: p.t || 0, g: s.phase === 'grading' || s.phase === 'board' ? Game.pts(G, s.q, id) : 0 }; });
     rows.sort((x, y) => y.s - x.s || x.t - y.t);
     let pl = 0, prev = -1; rows.forEach((r, i) => { if (r.s !== prev) { pl = i + 1; prev = r.s; } r.pl = pl; });
     return rows;

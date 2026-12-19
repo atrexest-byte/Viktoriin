@@ -59,6 +59,7 @@ const Act = {
     return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now() });
   },
   mark(q, ids, v) { const o = {}; ids.forEach(id => o[id] = v); return DB.update(Act.p('marks/' + q), o); },
+  board() { const s = Act.S(); if (s.phase !== 'grading') return; return DB.set(Act.p('state'), { phase: 'board', q: s.q, at: now() }); },
   next() { const s = Act.S(), N = Game.N(Act.G); return s.q < N - 1 ? Act.goQ(s.q + 1) : DB.set(Act.p('state'), { phase: 'vote', q: N - 1 }); },
   pause(o) { return DB.update(Act.p('state'), { pause: o }); },
   unpause() { return DB.update(Act.p('state'), { pause: null }); },
@@ -120,7 +121,7 @@ const Bots = (() => {
         }
       });
     }
-    if ((s.phase === 'grading' || s.pause || s.phase === 'reveal') && Math.random() < .09 && bots.length) {
+    if ((s.phase === 'grading' || s.phase === 'board' || s.pause || s.phase === 'reveal') && Math.random() < .09 && bots.length) {
       const [id] = bots[Math.floor(Math.random() * bots.length)]; DB.push(p('react'), { p: id, e: Math.floor(Math.random() * RX.length), t: now() });
     }
     if (s.phase === 'vote') bots.forEach(([id]) => { const k = 'v:' + id; if (!plan[k]) plan[k] = t + rnd(1500, 7000); if (t > plan[k] && !(G.votes && G.votes[id] != null)) { DB.set(p(`votes/${id}`), Math.floor(Math.random() * Math.min(Game.N(G), 8)) * (Math.random() < .5 ? 1 : 2) % Game.N(G)); plan[k] = Infinity; } });

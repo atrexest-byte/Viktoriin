@@ -81,6 +81,11 @@ async function startTV(root) {
       <div class="lkhead"><p class="qq">${esc(x.q)}</p><div class="ok2"><span>ÕIGE VASTUS</span><b>${esc(A.a)}</b>${A.e ? `<p class="exl"><b>💬</b> ${esc(A.e)}</p>` : ''}${A.img ? `<img data-mid="${esc(A.img)}" alt="">` : ''}</div></div>
       ${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}
       <div class="one${many ? ' manyp' : ''}"><div class="agrid ${many ? 'many' : ''}${np > 12 ? ' lots' : ''}" data-cards></div><div class="lbx" data-slot="lbx"></div></div>
+      <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="boardb">Näita seisu →</button></span></div>`; },
+    board: () => { const q = S().q, sec = isSecret(q), np = Game.players(G).length;
+      return `<div class="trow">${tag(q)}<span data-slot="badge"></span><span class="muted" style="font-size:1.05em">Õige vastus: <b style="color:var(--ink)">${esc(mainAns((G.ans && G.ans[q] && G.ans[q].a) || fullQ(q).a))}</b></span></div>
+      <div class="bdw">${sec ? `<div class="bdsec"><span class="e">🤫</span><h2 class="bh2">Seis on salajane</h2><p class="muted">${q < N() - 1 ? `Jäänud on ${N() - q - 1} küsimust. ` : 'Kõik küsimused on läbi! '}Kogupunktid ja kohad avatakse lõpus.</p><h3>${q + 1}. küsimuse punktid</h3><div class="bdg" data-slot="bdgain"></div></div>`
+        : `<h2 class="bh2">Seis pärast ${q + 1}. küsimust</h2>${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}<ol class="bdl${np > 8 ? ' many' : ''}" data-slot="bdl" style="${np > 8 ? `grid-template-rows:repeat(${Math.ceil(Math.min(np, 20) / 2)},auto)` : ''}"></ol>`}</div>
       <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="nextb">${q < N() - 1 ? 'Järgmine küsimus →' : 'Õhtu parim küsimus ⭐'}</button></span></div>`; },
     vote: () => `<div class="trow"><span class="tg">Kõik ${N()} küsimust on läbi</span><span data-slot="badge"></span><span class="ttools tbk">${tools()}</span></div>
       <div class="bqsec"><span style="font-size:4em;line-height:1">⭐</span><h2 style="font:600 4em/1.05 'Playfair Display',serif;margin:0">Õhtu parim küsimus</h2><p style="font-size:1.35em;color:var(--muted)">Vali telefonis küsimus, mis meeldis sulle kõige rohkem</p><div class="voted" data-slot="voted"></div><p style="font-size:1.4em" data-slot="vcount"></p></div>
@@ -106,6 +111,11 @@ async function startTV(root) {
     gcount: () => { const q = S().q, ps = Game.players(G), d = ps.filter(([id]) => Game.mark(G, q, id) != null).length; return `Hinnatud ${d} / ${ps.length}`; },
     lbx: () => { const q = S().q; if (isSecret(q)) return `<div class="secbox"><span class="e">🤫</span><b>Seis on salajane</b><span class="muted" style="font-size:1.2em">Kõik selgub lõpus</span></div>`;
       const rows = Game.table(G, q); return `<h4>Seis</h4>` + rows.slice(0, 10).map(r => `<div class="lbr"><span class="pl">${r.pl}.</span>${avImg(r.p)}<span>${esc(r.name)}</span><span class="g">${r.g ? '+' + r.g : ''}</span><span class="s">${r.s}</span></div>`).join('') + (rows.length > 10 ? `<span class="muted">… ja veel ${rows.length - 10}</span>` : ''); },
+    bdl: () => { const q = S().q, rows = Game.table(G, q), prev = {}; Game.table(G, q - 1).forEach(r => { prev[r.id] = r.pl; });
+      if (!rows.length) return '<li><span></span><span></span><span class="muted">Mängijaid pole</span><span></span><span></span></li>';
+      return rows.slice(0, 20).map((r, i) => { const mv = q > 0 ? prev[r.id] - r.pl : 0, j = Game.jok(G, r.id, q) && r.g;
+        return `<li class="p${r.pl}" style="animation-delay:${(.08 + (rows.length - 1 - i) * .07).toFixed(2)}s"><span class="pl">${r.pl}.</span>${avImg(r.p)}<span class="nm">${esc(r.name)}</span><span class="g${r.g ? '' : ' z'}">${r.g ? '+' + r.g : '+0'}${j ? ' 🎄' : ''}${mv > 0 ? `<i class="up">▲${mv}</i>` : mv < 0 ? `<i class="dn">▼${-mv}</i>` : ''}</span><span class="s">${r.s}</span></li>`; }).join('') + (rows.length > 20 ? `<li><span></span><span></span><span class="muted">… ja veel ${rows.length - 20}</span><span></span><span></span></li>` : ''); },
+    bdgain: () => { const q = S().q; return Game.players(G).map(([id, x]) => { const v = Game.pts(G, q, id); return `<span class="${v ? '' : 'z'}">${avImg(x)}${esc(x.name)}<b>+${v}${Game.jok(G, id, q) && v ? ' 🎄' : ''}</b></span>`; }).join('') || '<span class="muted">Mängijaid pole</span>'; },
     voted: () => Game.players(G).map(([id, x]) => `<img class="${G.votes && G.votes[id] != null ? '' : 'no'}" src="${esc(Game.avatar(x))}" alt="${esc(x.name)}" title="${esc(x.name)}">`).join(''),
     vcount: () => { const ps = Game.players(G), v = ps.filter(([id]) => G.votes && G.votes[id] != null).length; return `<b>${v} / ${ps.length}</b> <span style="color:var(--muted)">hääletanud</span>`; },
     vcount2: () => `${Object.keys(G.votes || {}).length} häält`,
@@ -174,6 +184,7 @@ async function startTV(root) {
     if (v === 'video') snd('question');
     if (v === 'grading' && (prev.startsWith('question') || prev.startsWith('video'))) revealAnim(s.q);
     if (v === 'vote') snd('done');
+    if (v === 'board') snd(isSecret(s.q) ? (s.q === HIDE() ? 'secret' : 'twinkle') : 'place');
   }
   /* õige vastuse avamine (~1,5 s), siis hindamise leht */
   function revealAnim(q) {
@@ -213,7 +224,7 @@ async function startTV(root) {
 
   /* ---------- reaktsioonid ---------- */
   function rxFeed() {
-    const all = G.react || {}, ph = S().phase, ok = ph === 'grading' || ph === 'reveal' || !!S().pause;
+    const all = G.react || {}, ph = S().phase, ok = ph === 'grading' || ph === 'board' || ph === 'reveal' || !!S().pause;
     for (const k in all) {
       if (seenRx[k]) continue; seenRx[k] = 1; const r = all[k];
       setTimeout(() => DB.remove(p('react/' + k)), 400);
@@ -296,6 +307,7 @@ async function startTV(root) {
     on('lockb', () => { if (locking) return; locking = true; Act.lock(); });
     on('ttoolsb', () => { const t = document.createElement('div'); t.className = 'tvmodal'; t.innerHTML = `<div class="hd2"><h3>Aeg</h3><div class="rbt"><button id="m_hold">${S().hold != null ? '▶ Aeg jookseb edasi' : '⏸ Aeg seisma'}</button><button id="m_add">+30 sekundit</button><button id="m_x">Sulge</button></div></div>`; tv.appendChild(t); t.onclick = e => { if (e.target.id === 'm_hold') Act.hold(); if (e.target.id === 'm_add') Act.add30(); if (e.target.closest('button') || e.target === t) t.remove(); }; });
     on('nextb', () => Act.next());
+    on('boardb', () => Act.board());
     on('pzb', () => openPause());
     on('vopen', () => Act.voteOpen());
     on('vnext', () => { Act.voteNext(); });
