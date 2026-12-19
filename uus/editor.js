@@ -129,7 +129,7 @@ async function startEditor(root) {
     <div class="row"><span>Vastamise aeg</span><div class="seg" data-time>${[[45, '45 s'], [60, '1 min'], [90, '1,5 min'], [120, '2 min'], [0, 'Ilma ajata']].map(([v, t]) => `<button aria-pressed="${z.time === v}" data-v="${v}">${t}</button>`).join('')}</div></div>
     <div class="row"><span>Jokkereid mängija kohta<small>Joker teeb ühe küsimuse punktid topelt</small></span><div class="seg" data-jok>${[0, 1, 2, 3, 4, 5].map(v => `<button aria-pressed="${z.jok === v}" data-v="${v}">${v}</button>`).join('')}</div></div>
     <label class="f">Avalik edetabel: <span data-pubt>${z.pub === 100 ? 'kogu mängu ajal' : `esimesed ${z.pub}% mängust (salajaseks pärast ${h}. küsimust)`}</span><input type="range" min="50" max="100" step="5" value="${z.pub}" data-pub></label>
-    <div class="row"><span>Helid teleris<small>Saanikellad, tiksumine, trummipõrin</small></span><button class="tgl" role="switch" aria-checked="${z.snd !== false}" data-snd aria-label="Helid"></button></div>
+    
     <button class="b p" data-x>Valmis</button></div></div>`;
   }
   function refreshSet() {

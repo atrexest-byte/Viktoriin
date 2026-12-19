@@ -229,8 +229,10 @@ const SFX = (() => {
     gliss: t => { [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637].forEach((f, i) => bell(f, t + i * .07, .7, .05)); },
     whoosh: t => { noise(t, .42, 500, .16, .9, 'bandpass', 3200); tone(170, t + .34, .14, .12); }
   };
-  const play = k => { if (muted || !AC || AC.state !== 'running' || !S[k]) return; try { S[k](AC.currentTime + .04); } catch (e) {} };
-  const musicbox = (reps = 1) => { if (muted || !AC) return 23 * reps; stopMusic(); const N = NOTE;
+  /* Helid on välja lülitatud: mängus ei kõla midagi. Tagasi lülitamiseks pane OFF = false. */
+  const OFF = true;
+  const play = k => { if (OFF || muted || !AC || AC.state !== 'running' || !S[k]) return; try { S[k](AC.currentTime + .04); } catch (e) {} };
+  const musicbox = (reps = 1) => { if (OFF || muted || !AC) return 23 * reps; stopMusic(); const N = NOTE;
     const m = [['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['D5', 2], ['D5', 1], ['B4', 3], ['C5', 2], ['C5', 1], ['G4', 3], ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['D5', 2], ['D5', 1], ['F5', 1.5], ['D5', .5], ['B4', 1], ['C5', 3], ['E5', 3], ['C5', 1], ['G4', 1], ['E4', 1], ['G4', 1.5], ['F4', .5], ['D4', 1], ['C4', 6]];
     const b = .32, t0 = AC.currentTime + .2; let x = t0; for (let r = 0; r < reps; r++) m.forEach(([n, d]) => { const at = x; mb.push(setTimeout(() => { if (AC && !muted) bell(N[n] * 2, AC.currentTime + .01, Math.max(.8, d * b * 2.2), .09); }, (at - AC.currentTime) * 1000)); x += d * b; });
     return x - t0; };

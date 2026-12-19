@@ -52,7 +52,7 @@ async function startTV(root) {
   const fullQ = i => (Z && Z.qs[i]) || { q: (G.qs && G.qs[i] && G.qs[i].q) || '', a: (G.ans && G.ans[i] && G.ans[i].a) || '' };
   const tools = () => {
     const ph = S().phase;
-    return `<button class="rbtn" id="sndb">${SFX.muted ? '🔕 Heli väljas' : '🔔 Heli'}</button>${fsOK() ? `<button class="rbtn" id="fsb">${isFS() ? '⛶ Välju' : '⛶ Täisekraan'}</button>` : ''}`
+    return `${fsOK() ? `<button class="rbtn" id="fsb">${isFS() ? '⛶ Välju' : '⛶ Täisekraan'}</button>` : ''}`
       + (ph === 'lobby' ? `<button class="rbtn" id="edb">✏️ Redaktor</button>` : `<button class="rbtn" id="restartb">↺ Alusta otsast</button>`)
       + (G.meta.test ? `<button class="rbtn warn" id="endtest">■ Lõpeta proov</button>` : '');
   };
