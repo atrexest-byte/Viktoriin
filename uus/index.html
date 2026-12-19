@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1613">
+<title>Mälumäng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=1">
+<style id="thcss"></style>
+</head>
+<body>
+<div id="net" hidden><span class="spin"></span><span>Ühendus katkes<small id="netmsg">Ühendan uuesti…</small></span></div>
+<div id="root"><p style="padding:24px;color:#a6b3ab">Laadin…</p></div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="core.js?v=1"></script>
+<script src="avatars.js?v=1"></script>
+<script src="seed.js?v=1"></script>
+<script src="actions.js?v=1"></script>
+<script src="editor.js?v=1"></script>
+<script src="tv.js?v=1"></script>
+<script src="pult.js?v=1"></script>
+<script src="player.js?v=1"></script>
+<script>
+'use strict';
+/* Aadressid:
+   ?g=KOOD  mängija telefon (PIN-i ei küsita)
+   ?tv      teler (PIN)
+   ?pult    saatejuhi pult telefonis (PIN)
+   (tühi)   avaleht ja redaktor (PIN)
+   ?demo    lisa lõppu, et proovida ilma andmebaasita ühes brauseris */
+(async () => {
+  const root = document.getElementById('root');
+  try { await initDB(); }
+  catch (e) { root.innerHTML = '<div class="phone"><div class="panel center"><p class="big">Viga</p><p>Ühendust andmebaasiga ei õnnestunud luua. Kontrolli internetiühendust ja laadi leht uuesti.</p></div></div>'; return; }
+  const g = (URLP.get('g') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (g) return startPlayer(root, g);
+  if (!(await pinGate(root, 'Mälumäng'))) return;
+  if (URLP.has('tv')) return startTV(root);
+  if (URLP.has('pult')) return startPult(root);
+  return startEditor(root);
+})();
+</script>
+</body>
+</html>
