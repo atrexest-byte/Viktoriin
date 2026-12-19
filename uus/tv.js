@@ -191,7 +191,7 @@ async function startTV(root) {
     const i = REVEAL.style(q, N()), st = REVEAL.ST[i], a = mainAns((G.ans && G.ans[q] && G.ans[q].a) || fullQ(q).a) || '–';
     const L = document.createElement('div'); L.className = 'rvlayer'; L.innerHTML = `<div class="trow">${tag(q)}</div><div class="rvs">${REVEAL.html(i, a, q + 1)}</div>`; tv.appendChild(L);
     const rvs = L.querySelector('.rvs');
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { rvs.classList.add('go'); snd(st[1]); }, 250)));
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { rvs.classList.add('go'); if (st[1]) snd(st[1]); }, 250)));
     setTimeout(() => { L.classList.add('out'); if (q === HIDE() && isSecret(q)) setTimeout(() => snd('secret'), 300); }, 250 + st[2] + 1500);
     setTimeout(() => L.remove(), 250 + st[2] + 2100);
   }
