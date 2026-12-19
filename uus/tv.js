@@ -235,7 +235,7 @@ async function startTV(root) {
   }
   function fly(e, pl) {
     if (rxLive >= 15) return; rxLive++;
-    const left = Math.random() < .5, x = left ? (4 + Math.random() * 4) : (96 - Math.random() * 4), d = document.createElement('div'); d.className = 'rx'; d.style.left = x + '%'; d.style.fontSize = '1.2cqw';
+    const left = Math.random() < .5, x = left ? (7 + Math.random() * 6) : (93 - Math.random() * 6), d = document.createElement('div'); d.className = 'rx'; d.style.left = x + '%'; d.style.fontSize = '1.2cqw';
     d.innerHTML = `<span class="e">${e}</span><span class="who"><img src="${esc(Game.avatar(pl))}" alt="">${esc(pl.name)}</span>` + Array.from({ length: 6 }, (_, i) => `<i class="sp" style="--dx:${(Math.cos(i) * 3).toFixed(1)}em;--dy:${(-2 - Math.sin(i) * 2).toFixed(1)}em;background:${['#f0c45a', '#fff', '#e8574e'][i % 3]}"></i>`).join('');
     rxl.appendChild(d); setTimeout(() => { d.remove(); rxLive--; }, 3700);
   }
