@@ -88,15 +88,19 @@ async function startPlayer(root, code) {
   };
   /* ---------- sõnumid saatejuhilt ---------- */
   const seenKey = () => 'mm-msg-' + code + '-' + pid;
+  let msgT = null;
   function msgCheck() {
     if (!G || !me() || $('#msgov')) return;
     const seen = +(LS.get(seenKey()) || 0), joinT = (me().t || 0) - 60000;
     const m = Object.values(G.msgs || {}).filter(m => m && m.t > seen && m.t > joinT && (m.to === 'all' || (Array.isArray(m.to) && m.to.includes(pid)))).sort((a, b) => a.t - b.t)[0];
     if (!m) return;
-    const ov = document.createElement('div'); ov.id = 'msgov'; ov.className = 'msgov';
-    ov.innerHTML = `<div class="msgbox" role="alertdialog" aria-labelledby="msgt"><span class="mi">✉️</span><small>Sõnum saatejuhilt${m.to === 'all' ? ' kõigile' : ''}</small><p id="msgt">${esc(m.x)}</p><button class="btn" id="msgok">Selge 👍</button></div>`;
+    /* sõnum on loetud kohe, kui see ekraanile tuleb: kinnitama ei pea */
+    LS.set(seenKey(), String(m.t)); DB.set(p('msgseen/' + pid), m.t);
+    const ov = document.createElement('div'); ov.id = 'msgov'; ov.className = 'msgov'; ov.setAttribute('role', 'status');
+    ov.innerHTML = `<span class="mi">✉️</span><div><small>Sõnum saatejuhilt${m.to === 'all' ? ' kõigile' : ''}</small><p>${esc(m.x)}</p></div>`;
     document.body.appendChild(ov); if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
-    $('#msgok').onclick = () => { LS.set(seenKey(), String(m.t)); DB.set(p('msgseen/' + pid), m.t); ov.remove(); msgCheck(); };
+    const close = () => { clearTimeout(msgT); ov.classList.add('out'); setTimeout(() => { ov.remove(); msgCheck(); }, 350); };
+    ov.onclick = close; msgT = setTimeout(close, 9000);
   }
   function render() {
     if (G === undefined) return;
