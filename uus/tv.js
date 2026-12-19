@@ -329,11 +329,9 @@ async function startTV(root) {
     tin.querySelectorAll('[data-timer]').forEach(el => { left = s.hold != null ? Math.ceil(s.hold / 1000) : Math.max(0, Math.ceil((s.endsAt - now()) / 1000)); el.textContent = left; el.classList.toggle('low', left <= 10 && s.hold == null); el.classList.toggle('held', s.hold != null); });
     if (s.phase === 'question' && left != null && left !== prevLeft) { if (prevLeft != null && left > 0 && left <= 10 && s.hold == null) snd(left <= 3 ? 'tickhi' : 'tick'); prevLeft = left; }
     if (s.phase === 'question' && !locking && (!s.vid || s.vid.s === 'done')) {
-      const ps = Game.players(G), all = ps.length > 0 && ps.every(([id]) => Game.ans(G, s.q, id) != null);
+      /* vastamine lõpeb ainult siis, kui aeg saab otsa või saatejuht vajutab „Lõpeta vastamine“ */
       if (s.endsAt && s.hold == null && now() > s.endsAt + 400) { locking = true; Act.lock(); }
-      else if (s.endsAt && all) { if (!tick.allAt) tick.allAt = Date.now(); else if (Date.now() - tick.allAt > 2500) { locking = true; Act.lock(); } }
-      else tick.allAt = 0;
-    } else tick.allAt = 0;
+    }
     if (s.phase === 'reveal') { const r = revShown(); if (r !== tick.rev) { if (tick.rev != null && r > tick.rev && r >= Game.players(G).length) burst(); tick.rev = r; patch(); } }
     if ((s.rev || 0) !== tick.revReq) { if (tick.revReq != null && (s.rev || 0) > tick.revReq && s.phase === 'reveal') snd((s.rev || 0) >= Game.players(G).length ? 'winner' : 'place'); tick.revReq = s.rev || 0; }
     if (s.phase === 'voteres' && (s.bq || 0) !== tick.bq) { if (tick.bq != null && (s.bq || 0) > tick.bq) snd('place'); tick.bq = s.bq || 0; }
