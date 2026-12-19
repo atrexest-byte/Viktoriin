@@ -137,6 +137,13 @@ async function startPult(root) {
   DB.on(`${LIB}/live`, v => follow(v && v.code));
   setInterval(() => { if (code && G && G.meta) DB.set(p('pult'), now()); }, 5000);
   setInterval(() => { if (G && G.meta && S().phase === 'question') patch(); }, 500);
+  /* kui teleri vaade pole lahti (näiteks telefon on taustal), hoiab pult mängu käigus: lõpetab vastamise aja möödudes ja paneb proovimängijad vastama */
+  let pLock = '';
+  setInterval(() => {
+    if (!G || !G.meta || !code) return; const s = S();
+    if (s.phase === 'question' && s.endsAt && s.hold == null && (!s.vid || s.vid.s === 'done') && now() > s.endsAt + 1500 && pLock !== code + ':' + s.q) { pLock = code + ':' + s.q; Act.lock(); }
+    if (G.meta.test && Z && (s.phase === 'lobby' || s.phase === 'question' || s.phase === 'vote')) Bots.step(G, Z, code);
+  }, 1000);
   keepAwake();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); if (code && G) DB.set(p('pult'), now()); } });
 }
