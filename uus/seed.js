@@ -44,7 +44,7 @@ const SEED_QUIZ = {
   {
    "q": "Räpina sirelite aretaja Adolf Vaigla nimetas ühe oma sireli tütarlapse järgi, kes sündis 1951. aastal ja kelle isa oli Eestisse jäänud ameeriklane. Tüdrukust sai hiljem üks Eesti armastatumaid lauljaid. Kes?",
    "a": "Silvi Vrait",
-   "h": "1994. aastal oli ta esimene, kes esindas Eestit Eurovisioonil, lauluga „Nagu merelaine“."
+   "h": "1994. aastal oli ta esimene, kes esindas Eestit Eurovisioonil."
   },
   {
    "q": "Eestis kasvab looduslikult ainult üks paplite perekonna liik ja seda tunneb iga eestlane, kuigi ei tea, et see on pappel. Mis puu?",
