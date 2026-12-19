@@ -895,3 +895,22 @@ img[data-mid]:not([src]){visibility:hidden}
 .bdg img{width:1.9em;height:1.9em;border-radius:50%}
 .bdg b{color:var(--acc2)}.bdg .z b{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.bdl li{animation:none}}
+
+/* sõnumid */
+.mbt{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;background:var(--panel2)}
+.mto{display:flex;flex-wrap:wrap;gap:6px}
+.mch{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px 4px 5px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.mch[data-mall]{padding-left:12px}
+.mch img{width:28px;height:28px;border-radius:50%}
+.mch.on{background:var(--acc2);border-color:var(--acc2);color:#062514}
+.mtpl{display:flex;flex-wrap:wrap;gap:6px}
+.mtpl button{all:unset;cursor:pointer;font-size:13px;padding:6px 10px;border-radius:99px;border:1px dashed var(--gold);color:var(--gold)}
+.mtx{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);resize:vertical}
+.mbt:focus-visible,.mch:focus-visible,.mtpl button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.msgov{position:fixed;inset:0;z-index:60;background:rgba(5,10,8,.72);display:grid;place-items:center;padding:20px;animation:mfade .25s}
+.msgbox{width:min(100%,380px);background:var(--panel,#16241f);border:2px solid var(--gold,#f0c45a);border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:mpop .45s cubic-bezier(.2,1.4,.4,1)}
+.msgbox .mi{font-size:44px;line-height:1}
+.msgbox small{color:var(--gold,#f0c45a);font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.msgbox p{font:600 22px/1.3 "Playfair Display",Georgia,serif;margin:0;overflow-wrap:anywhere}
+.msgbox .btn{width:100%}
+@keyframes mfade{from{opacity:0}}@keyframes mpop{from{transform:scale(.7);opacity:0}}

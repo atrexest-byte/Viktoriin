@@ -4,7 +4,7 @@
    ===================================================================== */
 async function startPult(root) {
   applyTheme({ th: 'joul' });
-  let code = null, G, Z = null, unsub = null, key = '', sub = null, fixQ = null, edId = null, delId = null, pzSt = {};
+  let code = null, G, Z = null, unsub = null, key = '', sub = null, fixQ = null, edId = null, delId = null, pzSt = {}, msgTo = new Set(), msgAll = false;
   root.innerHTML = `<div class="pult" id="pu"><p class="muted">Otsin teleris käivat mängu…</p></div>`;
   const app = $('#pu');
   watchConnection('Ühendan uuesti…');
@@ -19,12 +19,17 @@ async function startPult(root) {
   const SLOT = {
     tm: () => { const s = S(); if (!s.endsAt) return ''; const l = s.hold != null ? Math.ceil(s.hold / 1000) : Math.max(0, Math.ceil((s.endsAt - now()) / 1000)); return `<span class="tm${s.hold != null ? ' held' : ''}">${l}</span>`; },
     status: () => { const q = S().q, ps = Game.players(G); return `<li><b>${ps.filter(([id]) => Game.ans(G, q, id) != null).length} / ${ps.length} vastanud</b><span></span></li>` + ps.map(([id, x]) => `<li><span>${av(x)}${esc(x.name)}${Game.jok(G, id, q) ? ' 🎄' : ''}</span>${Game.ans(G, q, id) != null ? '<span class="ok">✓ vastas</span>' : x.on === false ? '<span class="x">📵 ühendus kadus</span>' : '<span class="w">… mõtleb</span>'}</li>`).join(''); },
-    lobbyl: () => { const ps = Game.players(G); if (!ps.length) return '<li><span class="w">Ootame mängijaid…</span></li>'; return ps.map(([, x]) => `<li><span>${av(x)}${esc(x.name)}</span>${x.pre && x.pre.n ? (x.pre.d >= x.pre.n ? '<span class="ok">✓ valmis</span>' : `<span class="w">🖼 ${x.pre.d}/${x.pre.n}</span>`) : x.on === false ? '<span class="x">📵</span>' : '<span class="ok">✓</span>'}</li>`).join(''); },
+    lobbyl: () => { const ps = Game.players(G); if (!ps.length) return '<li><span class="w">Ootame mängijaid…</span></li>'; return ps.map(([id, x]) => `<li><span>${av(x)}${esc(x.name)}</span><span style="display:flex;gap:8px;align-items:center"><button class="mbt" data-msgto="${esc(id)}" aria-label="Saada sõnum: ${esc(x.name)}">✉️</button>${x.pre && x.pre.n ? (x.pre.d >= x.pre.n ? '<span class="ok">✓ valmis</span>' : `<span class="w">🖼 ${x.pre.d}/${x.pre.n}</span>`) : x.on === false ? '<span class="x">📵</span>' : '<span class="ok">✓</span>'}</span></li>`).join(''); },
     groups: () => groupsHTML(S().q),
     gcnt: () => { const q = S().q, ps = Game.players(G); return `${ps.filter(([id]) => Game.mark(G, q, id) != null).length} / ${ps.length} hinnatud`; },
     fixg: () => fixQ == null ? '' : groupsHTML(fixQ, true),
     mini: () => { if (fixQ == null) return ''; const rows = Game.table(G); return rows.slice(0, 5).map(r => `<div><span>${r.pl}. ${esc(r.name)}</span><span>${r.s}</span></div>`).join(''); },
     pls: () => playersHTML(),
+    msgto: () => { const ps = Game.players(G); return `<button class="mch${msgAll ? ' on' : ''}" data-mall>👥 Kõigile</button>` + ps.map(([id, x]) => `<button class="mch${!msgAll && msgTo.has(id) ? ' on' : ''}" data-msel="${esc(id)}">${av(x)}${esc(x.name)}</button>`).join(''); },
+    msgsend: () => { const n = msgAll ? Game.players(G).length : [...msgTo].filter(id => G.players && G.players[id]).length; return n ? (msgAll ? 'Saada kõigile ✉️' : (n === 1 ? `Saada: ${G.players[[...msgTo].find(id => G.players[id])].name} ✉️` : `Saada ${n} mängijale ✉️`)) : 'Vali enne, kellele'; },
+    msglog: () => { const ms = Object.values(G.msgs || {}).sort((a, b) => b.t - a.t).slice(0, 8), seen = G.msgseen || {}; if (!ms.length) return '';
+      return '<b class="small" style="display:block;margin:4px 0">Saadetud</b><ul class="rl">' + ms.map(m => { const ids = m.to === 'all' ? Game.players(G).map(([id]) => id) : (m.to || []).filter(id => G.players && G.players[id]), r = ids.filter(id => (seen[id] || 0) >= m.t).length, who = m.to === 'all' ? 'Kõigile' : ids.map(id => G.players[id].name).join(', ');
+        return `<li style="display:block"><span class="muted small">${esc(who)} · ${r === ids.length && ids.length ? '<span class="ok">✓ loetud</span>' : `loetud ${r}/${ids.length}`}</span><br>${esc(m.x)}</li>`; }).join('') + '</ul>'; },
     vcnt: () => { const ps = Game.players(G); return `${ps.filter(([id]) => G.votes && G.votes[id] != null).length} / ${ps.length} hääletanud`; },
     vres: () => { const t = top(), b = S().bq || 0; return t.length ? t.map((x, k) => `<li><span>${k + 1}. koht · ${x.i + 1}. küsimus</span><span class="${t.length - k <= b ? 'ok' : 'w'}">${x.v} ${x.v === 1 ? 'hääl' : 'häält'}${t.length - k <= b ? ' ✓' : ''}</span></li>`).join('') : '<li><span class="w">Hääli ei tulnud</span></li>'; },
     revl: () => { const rows = Game.table(G), n = rows.length, r = S().rev || 0; return rows.map((x, i) => `<li><span>${x.pl}. ${av(x.p)}${esc(x.name)}</span><span class="${i >= n - r ? 'ok' : 'w'}">${x.s}${i >= n - r ? ' ✓' : ''}</span></li>`).join(''); },
@@ -44,13 +49,13 @@ async function startPult(root) {
   function playersHTML() {
     const ps = Game.players(G), d = Act.dupPair(), tot = Object.fromEntries(Game.table(G).map(r => [r.id, r.s]));
     return `${d ? `<div class="dup"><span>Võib-olla sama inimene: <b>${esc(d[0][1].name)}</b> ja <b>${esc(d[1][1].name)}</b> (telefon liitus uuesti)</span><button class="b sm" data-merge="${esc(d[0][0])},${esc(d[1][0])}" style="min-height:36px">🔗 Ühenda üheks</button></div>` : ''}
-    <div class="pm">${ps.map(([id, x]) => `<div class="pmr">${av(x)}${edId === id ? `<input value="${esc(x.name)}" data-ein maxlength="20">` : `<span class="nm">${esc(x.name)}${x.bot ? ' 🧪' : ''}<small>${tot[id] || 0} punkti${x.on === false ? ' · 📵' : ''}</small></span>`}<span class="ac">${edId === id ? `<button data-eok aria-label="Salvesta">✓</button>` : delId === id ? `<button data-dok aria-label="Kinnita eemaldamine" style="background:var(--acc);border-color:var(--acc)">🗑</button><button data-dno aria-label="Tühista">✕</button>` : `<button data-ed="${esc(id)}" aria-label="Muuda nime">✏️</button><button data-del="${esc(id)}" aria-label="Eemalda">🗑</button>`}</span></div>`).join('') || '<p class="muted">Mängijaid pole</p>'}</div>
+    <div class="pm">${ps.map(([id, x]) => `<div class="pmr">${av(x)}${edId === id ? `<input value="${esc(x.name)}" data-ein maxlength="20">` : `<span class="nm">${esc(x.name)}${x.bot ? ' 🧪' : ''}<small>${tot[id] || 0} punkti${x.on === false ? ' · 📵' : ''}</small></span>`}<span class="ac">${edId === id ? `<button data-eok aria-label="Salvesta">✓</button>` : delId === id ? `<button data-dok aria-label="Kinnita eemaldamine" style="background:var(--acc);border-color:var(--acc)">🗑</button><button data-dno aria-label="Tühista">✕</button>` : `<button data-msgto="${esc(id)}" aria-label="Saada sõnum">✉️</button><button data-ed="${esc(id)}" aria-label="Muuda nime">✏️</button><button data-del="${esc(id)}" aria-label="Eemalda">🗑</button>`}</span></div>`).join('') || '<p class="muted">Mängijaid pole</p>'}</div>
     ${delId && G.players[delId] ? `<div class="chg">Eemaldada ${esc(G.players[delId].name)}? Vajuta punast nuppu uuesti. Tema vastused ja punktid kustuvad.</div>` : ''}`;
   }
 
   /* ---------- vaated ---------- */
   const head = () => `<div class="rmh"><b style="font:600 17px/1.15 'Playfair Display',serif">${esc(G.meta.title)}</b><span class="pill">🎮 ${esc(code)}${G.meta.test ? ' · 🧪' : ''}</span></div>`;
-  const menu = () => `<div class="pmenu"><button data-sub="fix">✏️ Muuda punkte</button><button data-sub="pl">👥 Mängijad</button></div>`;
+  const menu = () => `<div class="pmenu"><button data-sub="fix">✏️ Muuda punkte</button><button data-sub="pl">👥 Mängijad</button><button data-sub="msg" style="grid-column:1/-1">✉️ Sõnumid mängijatele</button></div>`;
   function viewKey() {
     if (!code) return 'none';
     if (G === undefined) return 'load';
@@ -81,6 +86,9 @@ async function startPult(root) {
     credits: () => `${head()}<div class="center" style="margin:20px 0"><span style="font-size:46px">🎬</span><b class="big">Lõputiitrid jooksevad</b><span class="muted">Aitäh ja häid jõule!</span></div><div class="rbt">${G.meta.test ? '<button class="gold" data-a="endtest">■ Lõpeta proov</button>' : '<button data-a="again">↻ Mängi uuesti samade mängijatega</button>'}<button data-go="home">✏️ Avaleht</button></div>${menu()}`,
     sub: k => {
       if (sub === 'pl') return `<div class="rmh"><button class="b q sm" data-back style="min-height:36px">← Tagasi mängu</button><span class="pill">${Game.players(G).length} mängijat</span></div><div data-slot="pls"></div>`;
+      if (sub === 'msg') return `<div class="rmh"><button class="b q sm" data-back style="min-height:36px">← Tagasi mängu</button><span class="tg" style="font-size:12px">✉️ Sõnumid</span></div><p class="muted small">Sõnum ilmub mängija telefoni suure teatena. Vali üks või mitu mängijat.</p><div class="mto" data-slot="msgto"></div>
+        <div class="mtpl">${['Vaata telerit! 📺', 'Kas oled veel mängus? 🙂', 'Vasta julgelt, aega on veel ⏱', 'Lae telefoni akut 🔋', 'Tule tagasi laua juurde 🎄'].map(t => `<button data-mtpl="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        <textarea id="mtx" maxlength="200" rows="3" placeholder="Kirjuta sõnum…" class="mtx"></textarea><div class="rbt"><button class="main" data-msend data-slot="msgsend"></button></div><div data-slot="msglog"></div>`;
       if (sub === 'pz') return `<div class="rmh"><button class="b q sm" data-back style="min-height:36px">← Tagasi</button><span class="tg" style="font-size:12px">⏸ Paus</span></div><div class="pzopts" id="pzf">${pauseForm(pzSt)}</div><div class="rbt"><button class="main" data-a="pzgo">Pane paus</button></div>`;
       if (fixQ == null) { const last = Math.max(Game.lastScored(G), S().phase === 'grading' ? S().q : -1); return `<div class="rmh"><button class="b q sm" data-back style="min-height:36px">← Tagasi mängu</button><span class="tg" style="font-size:12px">✏️ Muuda punkte</span></div><span class="muted small">${last + 1} küsimust käidud. Teleris parandusi ei näe, seis arvutab end ise ümber.</span><div class="rml">${Array.from({ length: last + 1 }, (_, i) => `<button class="rmi" data-fq="${i}"><span class="n">${i + 1}</span><span class="t">${esc(fq(i).q)}</span><span class="c">›</span></button>`).join('') || '<p class="muted">Ühtegi küsimust pole veel hinnatud.</p>'}</div>`; }
       return `<div class="rmh"><button class="b q sm" data-fback style="min-height:36px">← Küsimused</button><span class="tg" style="font-size:12px">Küsimus <b>${fixQ + 1}</b></span></div><div class="sec"><small>ÕIGE VASTUS</small><b>${esc(fq(fixQ).a)}</b></div><div class="ga" data-slot="fixg"></div><span class="muted small">Seis praegu:</span><div class="mini" data-slot="mini"></div>`;
@@ -113,6 +121,13 @@ async function startPult(root) {
     if (d.del != null) { delId = d.del; edId = null; repl(); return; }
     if (d.dno != null) { delId = null; repl(); return; }
     if (d.dok != null) { const id = delId; delId = null; Act.removePlayer(id).then(() => say('Mängija eemaldatud.')); return; }
+    if (d.msgto) { msgAll = false; msgTo = new Set([d.msgto]); sub = 'msg'; render(); return; }
+    if (d.mall != null) { msgAll = !msgAll; if (msgAll) msgTo.clear(); patch(); return; }
+    if (d.msel) { msgAll = false; msgTo.has(d.msel) ? msgTo.delete(d.msel) : msgTo.add(d.msel); patch(); return; }
+    if (d.mtpl) { const tx = $('#mtx'); if (tx) { tx.value = d.mtpl; tx.focus(); } return; }
+    if (d.msend != null) { const tx = $('#mtx'), x = tx && tx.value.trim().slice(0, 200), ids = [...msgTo].filter(id => G.players && G.players[id]);
+      if (!x) { if (tx) tx.focus(); return; } if (!msgAll && !ids.length) { say('Vali enne, kellele sõnum läheb.'); return; }
+      DB.push(p('msgs'), { to: msgAll ? 'all' : ids, x, t: now() }).then(() => { tx.value = ''; say('Sõnum saadetud ✉️'); if (navigator.vibrate) navigator.vibrate(15); }); return; }
     if (d.merge) { const [a, b] = d.merge.split(','); Act.merge(a, b).then(() => say('Ühendatud: vastused ja punktid on nüüd ühe nime all.')); return; }
     const A = {
       start: () => Act.start(), lock: () => Act.lock(), board: () => Act.board(), hold: () => Act.hold(), add30: () => Act.add30(), next: () => Act.next(),
