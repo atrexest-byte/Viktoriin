@@ -132,7 +132,7 @@ const MEDIA = {}; // vahemälu: id -> {tv, ph}
 async function getMedia(id, size) {
   if (!id) return null;
   if (MEDIA[id] && MEDIA[id][size]) return MEDIA[id][size];
-  const v = await DB.get(`${LIB}/media/${id}/${size}`); MEDIA[id] = MEDIA[id] || {}; MEDIA[id][size] = v; return v;
+  const v = await DB.get(id.includes('/') ? `${id}/tv` : `${LIB}/media/${id}/${size}`); /* '/'-ga id: mängu enda ajutine pilt */ MEDIA[id] = MEDIA[id] || {}; MEDIA[id][size] = v; return v;
 }
 
 /* ---------- hägune pilt: 4 eraldi udust faili (5. aste on terav pilt ise) ----------
@@ -154,7 +154,25 @@ function blurSync(root, s, size) {
   root.querySelectorAll('img[data-blur]').forEach(async im => { const id = s.bm; if (!id || im.dataset.cur === id) return; im.dataset.cur = id;
     const u = await getMedia(id, size) || await getMedia(id, 'tv'); if (u && im.dataset.cur === id) { im.src = u; im.classList.toggle('sharp', (s.bl || 1) >= 5); } });
 }
-const blurDots = s => { const l = s.bl || 1; return '🔍 ' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('') + ` ${l}/5`; };
+const blurDots = s => { const l = s.bl || 1; if (s.tn) return `🟩 ${(s.to || []).length}/${s.tn} ruutu lahti`; return '🔍 ' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('') + ` ${l}/5`; };
+/* ---------- ruudud: saatejuht avab puldist ise ----------
+   Pult paneb pildi kokku nii, et ainult avatud ruudud on näha, ja saadab selle ühe failina.
+   Teravat pilti telefon ei saa enne, kui kõik ruudud on lahti. */
+const tileGrid = (w, h) => w >= h ? [5, 4] : [4, 5];
+const tileLevel = (n, N) => n >= N ? 5 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4; /* 0–2 lahti: 5 p … kõik lahti: 1 p */
+function tileCompose(url, open) {
+  return new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => {
+    const W = Math.min(1280, im.width), H = Math.round(W * im.height / im.width), [C, R] = tileGrid(im.width, im.height), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), set = new Set(open || []), lw = Math.max(2, W / 400);
+    x.fillStyle = '#10241b'; x.fillRect(0, 0, W, H);
+    for (let r = 0; r < R; r++) for (let k = 0; k < C; k++) { const i = r * C + k, x0 = Math.round(k * W / C), y0 = Math.round(r * H / R), x1 = Math.round((k + 1) * W / C), y1 = Math.round((r + 1) * H / R);
+      if (set.has(i)) { x.drawImage(im, x0 * im.width / W, y0 * im.height / H, (x1 - x0) * im.width / W, (y1 - y0) * im.height / H, x0, y0, x1 - x0, y1 - y0); continue; }
+      const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#1d3b2d'); g.addColorStop(1, '#12271d'); x.fillStyle = g; x.fillRect(x0, y0, x1 - x0, y1 - y0);
+      x.strokeStyle = 'rgba(240,196,90,.45)'; x.lineWidth = lw; x.strokeRect(x0 + lw / 2, y0 + lw / 2, x1 - x0 - lw, y1 - y0 - lw);
+      x.fillStyle = 'rgba(240,196,90,.35)'; x.font = `${Math.round((x1 - x0) * .22)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('✦', (x0 + x1) / 2, (y0 + y1) / 2); }
+    ok({ url: c.toDataURL('image/jpeg', .8), C, R });
+  }; im.src = url; });
+}
 
 /* ---------- YouTube ---------- */
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; };

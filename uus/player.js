@@ -25,7 +25,7 @@ async function startPlayer(root, code) {
 
   /* ---------- väiksed osad ---------- */
   const SLOT = {
-    bdots: () => { const s = S(), a = Game.ans(G, s.q, pid) != null && G.alv && G.alv[s.q] && G.alv[s.q][pid]; return blurDots(s) + (a ? ` <b>· vastasid ${a}. astmel, õige vastus annab ${6 - a} p</b>` : ' <b>· mida varem vastad, seda rohkem punkte</b>'); },
+    bdots: () => { const s = S(), a = Game.ans(G, s.q, pid) != null && G.alv && G.alv[s.q] && G.alv[s.q][pid]; return blurDots(s) + (a ? (s.tn ? ` <b>· õige vastus annab sulle ${6 - a} p</b>` : ` <b>· vastasid ${a}. astmel, õige vastus annab ${6 - a} p</b>`) : ' <b>· mida varem vastad, seda rohkem punkte</b>'); },
     pcount: () => String(Game.players(G).length),
     sig,
     pre: () => { const x = me() && me().pre; if (!x || !x.n) return ''; return x.d >= x.n ? '<span style="font-size:13px;color:var(--acc2);font-weight:700">✓ Kõik pildid on telefonis</span>' : `<span style="font-size:13px;display:flex;justify-content:space-between"><span>🖼 Pildid telefoni</span><b>${x.d} / ${x.n}</b></span><div class="pbar"><i style="width:${Math.round(x.d / x.n * 100)}%"></i></div><span class="muted" style="font-size:12px">Laeb taustal, mängida saab kohe.</span>`; },
