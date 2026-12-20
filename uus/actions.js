@@ -30,7 +30,8 @@ async function createGame(z, test = 0) {
   for (let i = 0; i < 5 && await DB.get(`games/${code}/meta`); i++) code = rid(4);
   const set = { time: z.time ?? 60, jok: z.jok ?? 1, pub: z.pub ?? 75, snd: z.snd !== false, host: z.host || '' };
   const qs = {};
-  z.qs.forEach((q, i) => { qs[i] = { q: q.q || '', h: q.h || '', img: q.img && q.pos !== 'expl' ? q.img : '', xi: q.img && q.pos === 'expl' ? q.img : '', yt: ytId(q.yt) ? 1 : 0 }; });
+  z.qs.forEach((q, i) => { const bl = q.img && q.pos === 'blur' && q.bl && q.bl.length === 4 ? 1 : 0;
+  qs[i] = { q: q.q || '', h: q.h || '', img: q.img && q.pos === 'q' && !bl ? q.img : '', xi: q.img && q.pos === 'expl' ? q.img : '', bl, yt: ytId(q.yt) ? 1 : 0 }; });
   const meta = { created: Date.now(), quiz: z.id, title: z.title || '', sub: z.sub || '', th: z.th || 'joul', ic: z.ic || 'kuusk', icimg: z.icimg || '', bgimg: z.bgimg || '', n: z.qs.length, set, test: test || 0 };
   await DB.set(`games/${code}`, { meta, qs, state: { phase: 'lobby', q: 0 } });
   await DB.set(`${LIB}/live`, { code, t: Date.now(), test: test || 0 });
@@ -45,7 +46,8 @@ const Act = {
   time() { return Game.set(Act.G).time ?? 60; },
   goQ(i) {
     const yt = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].yt, t = Act.time();
-    return DB.set(Act.p('state'), { phase: 'question', q: i, at: now(), endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null });
+    const z = Act.Z && Act.Z.qs[i], b = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].bl && z && z.bl;
+    return DB.set(Act.p('state'), { phase: 'question', q: i, at: now(), endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null, bl: b ? 1 : null, bm: b ? z.bl[0] : null });
   },
   start() { return Act.goQ(0); },
   vid(s) { const v = Act.S().vid || { n: 0 }; return DB.update(Act.p('state'), { vid: { s, n: (v.n || 0) + 1 } }); },
@@ -55,14 +57,18 @@ const Act = {
   async lock() {
     const s = Act.S(); if (s.phase !== 'question') return;
     const q = Act.Z && Act.Z.qs[s.q] || {};
-    await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && q.pos === 'expl' ? q.img : '' });
-    return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now() });
+    await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && (q.pos === 'expl' || q.pos === 'blur') ? q.img : '' });
+    return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now(), bl: s.bl || null, bm: s.bm || null });
   },
   /* kogemata lukustamise vastu: vastused alles, küsimus avatakse uuesti täis ajaga */
   reopen() {
     const s = Act.S(); if (s.phase !== 'grading') return; const t = Act.time();
-    return Promise.all([DB.remove(Act.p('ans/' + s.q)), DB.set(Act.p('state'), { phase: 'question', q: s.q, at: now(), endsAt: t ? now() + t * 1000 + 600 : 0 })]);
+    return Promise.all([DB.remove(Act.p('ans/' + s.q)), DB.set(Act.p('state'), { phase: 'question', q: s.q, at: now(), endsAt: t ? now() + t * 1000 + 600 : 0, bl: s.bl || null, bm: s.bm || null })]);
   },
+  /* hägune pilt üks aste teravamaks; 5. aste on terav pilt */
+  sharpen() { const s = Act.S(), z = Act.Z && Act.Z.qs[s.q]; if (s.phase !== 'question' || !z || !z.bl) return; const n = Math.min(5, (s.bl || 1) + 1);
+    if (n === (s.bl || 1)) return; return DB.update(Act.p('state'), { bl: n, bm: n >= 5 ? z.img : z.bl[n - 1] }); },
+  blurMark(q, ids) { const o = {}; ids.forEach(id => o[id] = Game.blurPts(Act.G, q, id)); return DB.update(Act.p('marks/' + q), o); },
   justStarted() { const s = Act.S(); return s.phase === 'question' && s.at && now() - s.at < 3000; },
   mark(q, ids, v) { const o = {}; ids.forEach(id => o[id] = v); return DB.update(Act.p('marks/' + q), o); },
   board() { const s = Act.S(); if (s.phase !== 'grading') return; return DB.set(Act.p('state'), { phase: 'board', q: s.q, at: now() }); },
@@ -74,18 +80,18 @@ const Act = {
   voteNext() { const s = Act.S(), top = Act.voteTop(), b = s.bq || 0; if (b >= top.length) return DB.set(Act.p('state'), { phase: 'reveal', q: s.q, rev: 0 }); return DB.update(Act.p('state'), { bq: b + 1 }); },
   revealNext() { const s = Act.S(), n = Game.players(Act.G).length, r = s.rev || 0; if (r >= n) return Act.credits(); return DB.update(Act.p('state'), { rev: r + 1, revAt: now() }); },
   credits() { return DB.set(Act.p('state'), { phase: 'credits', q: Game.N(Act.G) - 1, at: now() }); },
-  restart() { return DB.update(Act.p(), { answers: null, marks: null, jokers: null, votes: null, ans: null, react: null, state: { phase: 'lobby', q: 0 } }); },
+  restart() { return DB.update(Act.p(), { alv: null, answers: null, marks: null, jokers: null, votes: null, ans: null, react: null, state: { phase: 'lobby', q: 0 } }); },
   async end() { const c = Act.code, live = await Lib.live(); await DB.remove('games/' + c); if (live && live.code === c) await DB.remove(`${LIB}/live`); },
   /* mängijate haldus */
   rename(id, name) { return DB.set(Act.p(`players/${id}/name`), name); },
-  async removePlayer(id) { const G = Act.G, u = { [`players/${id}`]: null, [`jokers/${id}`]: null, [`votes/${id}`]: null }; for (let i = 0; i < Game.N(G); i++) { u[`answers/${i}/${id}`] = null; u[`marks/${i}/${id}`] = null; } return DB.update(Act.p(), u); },
+  async removePlayer(id) { const G = Act.G, u = { [`players/${id}`]: null, [`jokers/${id}`]: null, [`votes/${id}`]: null }; for (let i = 0; i < Game.N(G); i++) { u[`answers/${i}/${id}`] = null; u[`marks/${i}/${id}`] = null; u[`alv/${i}/${id}`] = null; } return DB.update(Act.p(), u); },
   async merge(keep, drop) { /* kaks kirjet üheks: puuduvad vastused ja punktid tõstetakse üle */
     const G = Act.G, u = {};
     for (let i = 0; i < Game.N(G); i++) {
       const a1 = Game.ans(G, i, keep), a2 = Game.ans(G, i, drop);
       const m1 = Game.mark(G, i, keep), m2 = Game.mark(G, i, drop);
-      if (a2 != null && (a1 == null || (m2 ?? -1) > (m1 ?? -1))) { u[`answers/${i}/${keep}`] = a2; u[`marks/${i}/${keep}`] = m2 ?? null; }
-      u[`answers/${i}/${drop}`] = null; u[`marks/${i}/${drop}`] = null;
+      if (a2 != null && (a1 == null || (m2 ?? -1) > (m1 ?? -1))) { u[`answers/${i}/${keep}`] = a2; u[`marks/${i}/${keep}`] = m2 ?? null; u[`alv/${i}/${keep}`] = (G.alv && G.alv[i] && G.alv[i][drop]) || null; }
+      u[`answers/${i}/${drop}`] = null; u[`marks/${i}/${drop}`] = null; u[`alv/${i}/${drop}`] = null;
     }
     const jk = (G.jokers && G.jokers[drop]) || {}; for (const k in jk) if (jk[k] && !Game.jok(G, keep, +k)) u[`jokers/${keep}/${k}`] = true;
     u[`jokers/${drop}`] = null; u[`players/${drop}`] = null; u[`votes/${drop}`] = null;
@@ -123,7 +129,7 @@ const Bots = (() => {
         const k = s.q + ':' + id; if (!plan[k]) plan[k] = t + rnd(2500, s.endsAt ? 14000 : 9000);
         if (t > plan[k] && Game.ans(G, s.q, id) == null && (!s.endsAt || s.hold != null || now() < s.endsAt)) {
           if (jmax && Game.jokUsed(G, id) < jmax && Math.random() < .14) DB.set(p(`jokers/${id}/${s.q}`), true);
-          DB.set(p(`answers/${s.q}/${id}`), answerFor(Z, s.q)); plan[k] = Infinity;
+          DB.set(p(`answers/${s.q}/${id}`), answerFor(Z, s.q)); if (s.bl) DB.set(p(`alv/${s.q}/${id}`), s.bl); plan[k] = Infinity;
         }
       });
     }

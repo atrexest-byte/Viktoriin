@@ -930,3 +930,21 @@ img[data-mid]:not([src]){visibility:hidden}
 @keyframes rvfl{from{transform:scale(1,1)}to{transform:scale(.92,1.08)}}
 @keyframes rvbl{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.rv2{transition:none}.rv2 .sw,.rv2 .tw,.rv2 .fl,.rv2 .bl{animation:none}}
+
+/* ---------- hägune pildiküsimus ---------- */
+.blurw{position:relative;min-width:0}
+.blurw img{display:block;width:100%;background:#000;transition:opacity .4s}
+.qblur{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.qblur .blurw img{height:min(27cqw,50vh);object-fit:contain;border-radius:1.2cqw}
+.qblur .blurw img.sharp{object-fit:contain}
+.bdots{position:absolute;left:.6em;bottom:.6em;background:rgba(0,0,0,.62);color:var(--gold);padding:.25em .7em;border-radius:99px;display:flex;gap:.35em;align-items:center;font-size:.95em;flex-wrap:wrap}
+.bdots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.28);display:inline-block}.bdots i.on{background:var(--gold)}
+.bdots b{font-weight:600;color:var(--ink);font-size:.85em}
+.phone .blurw .pimg{max-height:46vh;object-fit:contain}
+.phone .blurw .pimg.sharp{object-fit:contain}
+.phone .bdots{position:static;margin-top:6px;border-radius:10px;font-size:13px}
+.blurc{display:grid;gap:8px;margin:8px 0}
+.blurc .bdots{position:static;justify-self:start;font-size:14px}
+.blurc button{min-height:58px;font-size:18px;background:var(--gold);color:#2a1c00;border:0;border-radius:12px;font-weight:800;width:100%}
+.blurc button:disabled{opacity:.5}
+.ga .ps i.wide{flex:3}

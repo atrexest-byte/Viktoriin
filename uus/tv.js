@@ -67,9 +67,9 @@ async function startTV(root) {
       <div class="bx" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)"><div class="pn" style="align-items:center;justify-content:center;text-align:center"><div class="qrbox" id="qr"></div><p class="lead">Skänni QR-kood ja kirjuta oma nimi</p><p class="url">${esc(joinURL())}</p></div>
       <div class="pn"><h3>Mängijad: <span data-slot="pcount"></span></h3><div class="chips" data-slot="plist"></div><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap"><span class="muted" data-slot="lobinfo"></span><button class="tact tbk" id="startb">Alusta mängu →</button></div></div></div>
       <div data-slot="hall"></div>`,
-    question: () => { const q = S().q, x = fullQ(q), img = G.qs[q] && G.qs[q].img; const H = x.h ? `<span class="hint"><b>Vihje:</b> ${esc(x.h)}</span>` : '';
+    question: () => { const q = S().q, x = fullQ(q), img = G.qs[q] && G.qs[q].img, bl = G.qs[q] && G.qs[q].bl; const H = x.h ? `<span class="hint"><b>Vihje:</b> ${esc(x.h)}</span>` : '';
       return `<div class="trow">${tag(q)}<span data-slot="badge"></span>${S().endsAt ? '<div class="ttimer" data-timer></div>' : '<span class="muted" style="font-size:1.1em">Ilma ajata</span>'}</div>
-      ${img ? `<div class="qimg"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : `<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div>`}
+      ${bl ? `<div class="qimg qblur"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>` : img ? `<div class="qimg"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : `<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div>`}
       <div style="display:grid;gap:.8em"><div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div></div>`; },
     video: () => { const q = S().q, x = fullQ(q);
@@ -101,6 +101,7 @@ async function startTV(root) {
   /* ---------- väiksed osad, mis uuenevad ---------- */
   const SLOT = {
     badge,
+    bdots: () => blurDots(S()),
     pcount: () => String(Game.players(G).length),
     plist: () => Game.players(G).length ? Game.players(G).map(([, x]) => `<span class="ach${x.on === false ? ' off' : ''}">${avImg(x)}${esc(x.name)}</span>`).join('') : '<span class="muted" style="font-size:1.2em">Ootame esimesi mängijaid…</span>',
     lobinfo: () => { const st = set(), imgs = Object.values(G.qs || {}).filter(x => x && (x.img || x.xi)).length, ps = Game.players(G).filter(([, x]) => !x.bot); const ready = ps.filter(([, x]) => x.pre && x.pre.d >= x.pre.n).length;
@@ -131,7 +132,7 @@ async function startTV(root) {
 
   function patch() {
     tin.querySelectorAll('[data-slot]').forEach(el => { const f = SLOT[el.dataset.slot]; if (!f) return; const h = f(); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
-    cards(); buttons(); hydrate(tin);
+    cards(); buttons(); hydrate(tin); blurSync(tin, S(), 'tv');
   }
   /* hindamise kaardid: iga punkt ilmub eraldi */
   function cards() {
@@ -363,7 +364,7 @@ async function startTV(root) {
       const bg = G.meta.th === 'oma' && G.meta.bgimg ? await getMedia(G.meta.bgimg, 'tv') : null;
       applyTheme(G.meta, document.documentElement, bg);
       document.title = G.meta.title || 'Mälumäng';
-      if (Z) (async () => { for (const q of Z.qs) if (q.img) await getMedia(q.img, 'tv'); })();
+      if (Z) (async () => { for (const q of Z.qs) { if (q.img) await getMedia(q.img, 'tv'); if (q.pos === 'blur' && q.bl) for (const b of q.bl) await getMedia(b, 'tv'); } })();
       tick.rev = revShown(); tick.revReq = S().rev || 0; tick.bq = S().bq || 0;
       Object.keys(G.react || {}).forEach(k => seenRx[k] = 1);
     }

@@ -135,6 +135,27 @@ async function getMedia(id, size) {
   const v = await DB.get(`${LIB}/media/${id}/${size}`); MEDIA[id] = MEDIA[id] || {}; MEDIA[id][size] = v; return v;
 }
 
+/* ---------- hägune pilt: 4 eraldi udust faili (5. aste on terav pilt ise) ----------
+   Iga aste on väike pilt, mis on hägustatud ja siis suureks venitatud: selles failis
+   pole lihtsalt rohkem detaile, mida kätte saada. Telefon saab alati ainult lubatud astme faili. */
+const BLUR_W = [20, 40, 90, 220];
+function blurLevels(url) {
+  return new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => {
+    const out = 960, oh = Math.round(out * im.height / im.width);
+    ok(BLUR_W.map(w => { const h = Math.max(1, Math.round(w * im.height / im.width)), a = document.createElement('canvas'); a.width = w; a.height = h;
+      const x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
+      const c = document.createElement('canvas'); c.width = out; c.height = oh; const y = c.getContext('2d'); y.imageSmoothingQuality = 'high';
+      y.filter = `blur(${Math.round(out / w * .9)}px)`; y.drawImage(a, -out * .04, -oh * .04, out * 1.08, oh * 1.08);
+      return c.toDataURL('image/jpeg', .72); }));
+  }; im.src = url; });
+}
+/* näitab hägusa küsimuse pildi sellel astmel, mis olekus on (teler: tv, telefon: ph) */
+function blurSync(root, s, size) {
+  root.querySelectorAll('img[data-blur]').forEach(async im => { const id = s.bm; if (!id || im.dataset.cur === id) return; im.dataset.cur = id;
+    const u = await getMedia(id, size) || await getMedia(id, 'tv'); if (u && im.dataset.cur === id) { im.src = u; im.classList.toggle('sharp', (s.bl || 1) >= 5); } });
+}
+const blurDots = s => { const l = s.bl || 1; return '🔍 ' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('') + ` ${l}/5`; };
+
 /* ---------- YouTube ---------- */
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; };
 const toSec = s => { s = String(s || '').trim(); if (!s) return 0; const p = s.split(':').map(Number); return p.reduce((a, b) => a * 60 + (b || 0), 0); };
@@ -260,6 +281,9 @@ const Game = {
   mark: (G, i, id) => { const v = G && G.marks && G.marks[i] && G.marks[i][id]; return v == null ? null : +v; },
   jok: (G, id, i) => !!(G && G.jokers && G.jokers[id] && G.jokers[id][i]),
   jokUsed: (G, id) => Object.values((G && G.jokers && G.jokers[id]) || {}).filter(Boolean).length,
+  isBlur: (G, i) => !!(G && G.qs && G.qs[i] && G.qs[i].bl),
+  alv: (G, i, id) => { const v = G && G.alv && G.alv[i] && G.alv[i][id]; return v ? +v : 5; }, /* mis astmel vastas */
+  blurPts: (G, i, id) => 6 - Game.alv(G, i, id),
   pts: (G, i, id) => (Game.mark(G, i, id) || 0) * (Game.jok(G, id, i) ? 2 : 1),
   lastScored: G => { const s = Game.S(G); if (['vote', 'voteres', 'reveal', 'credits', 'end'].includes(s.phase)) return Game.N(G) - 1; return s.phase === 'grading' || s.phase === 'board' ? s.q : s.q - 1; },
   table(G, upto) {
@@ -271,7 +295,7 @@ const Game = {
   },
   avatar: p => p && p.self ? p.self : (AVU[(p && p.av) || 'rebane'] || AVU.rebane),
   groups(G, q) { // täpselt samad vastused koos
-    const g = []; Game.players(G).forEach(([id, p]) => { const a = Game.ans(G, q, id); const k = a == null ? '\u0000' + id : sameKey(a); let x = g.find(y => y.k === k); if (!x) { x = { k, a, ids: [] }; g.push(x); } x.ids.push(id); });
+    const g = [], bl = Game.isBlur(G, q); Game.players(G).forEach(([id, p]) => { const a = Game.ans(G, q, id); const k = a == null ? '\u0000' + id : sameKey(a) + (bl ? '\u0001' + Game.alv(G, q, id) : ''); let x = g.find(y => y.k === k); if (!x) { x = { k, a, ids: [] }; g.push(x); } x.ids.push(id); });
     return g;
   },
   stats(G) {

@@ -79,7 +79,7 @@ async function startEditor(root) {
   function pvHTML(q, i) {
     const z = Z();
     if (pvMode === 'tv' && q.yt) return `<div class="mtv tset ${tc(z)}"><div class="in2" style="gap:1.4cqw"><div class="vtop"><span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span><p>${esc(q.q)}</p></div>${VID(q)}</div></div>`;
-    if (pvMode === 'tv') { const im = q.img && q.pos === 'q'; return `<div class="mtv tset ${tc(z)}"><div class="in2"><span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span>${im ? `<div class="qimg"><div class="mq ${qsize(q.q)}">${esc(q.q)}</div>${imgHTML(q)}</div>` : `<div class="mq ${qsize(q.q)}">${esc(q.q)}${q.h ? `<span class="hint"><b>Vihje:</b> ${esc(q.h)}</span>` : ''}</div>`}</div></div>`; }
+    if (pvMode === 'tv') { const im = q.img && (q.pos === 'q' || q.pos === 'blur'); return `<div class="mtv tset ${tc(z)}"><div class="in2"><span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span>${im ? `<div class="qimg"><div class="mq ${qsize(q.q)}">${esc(q.q)}</div>${imgHTML(q.pos === 'blur' && q.bl ? { img: q.bl[0] } : q)}</div>` : `<div class="mq ${qsize(q.q)}">${esc(q.q)}${q.h ? `<span class="hint"><b>Vihje:</b> ${esc(q.h)}</span>` : ''}</div>`}</div></div>`; }
     if (pvMode === 'phone') return `<div class="mph tset ${tc(z)}"><span class="tg" style="font-size:11px">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span><p class="pq" style="font-size:16px">${esc(q.q)}</p>${q.yt ? '<p class="hint" style="color:var(--ink)">🎬 Vaata telerit, seal mängib video</p>' : ''}${q.img && q.pos === 'q' ? imgHTML(q, 'ph') : ''}${q.h ? `<p class="hint"><b>Vihje:</b> ${esc(q.h)}</p>` : ''}${z.jok ? '<div class="jk">🎄 Kasuta jokkerit sellel küsimusel</div>' : ''}<div class="box"><b>Sinu vastus</b><div class="ta"></div><div class="btn">Saada vastus</div></div></div>`;
     return `<div class="mph tset ${tc(z)}" style="height:auto;min-height:300px"><div class="box" style="text-align:center"><span class="note">Õige vastus</span><b style="font:600 18px 'Playfair Display',serif;color:var(--acc2)">${esc(q.a)}</b></div>${q.e || q.img && q.pos === 'expl' ? `<div class="box">${q.img && q.pos === 'expl' ? imgHTML(q, 'ph') : ''}${q.e ? `<p style="font-size:13px">${esc(q.e)}</p>` : ''}</div>` : '<p class="note" style="text-align:center">Selgitust pole lisatud.</p>'}</div>`;
   }
@@ -91,7 +91,7 @@ async function startEditor(root) {
     <div class="two"><label class="f">Vihje<small>Valikuline, näidatakse küsimuse all</small><input class="in" data-f="h" value="${esc(q.h || '')}" placeholder="Vihjet pole"></label>
     <label class="f">Märkus sulle<small>Näed ainult sina pultis</small><input class="in" data-f="n" value="${esc(q.n || '')}" placeholder="Näiteks: mõlemad peavad olema õiged"></label></div>
     <label class="f">Selgitus<small>Näidatakse pärast vastuste lukustamist teleris ja telefonides</small><textarea class="in" rows="3" data-f="e" placeholder="Huvitav lisainfo vastuse kohta">${esc(q.e || '')}</textarea></label>
-    <div class="f" style="display:grid;gap:8px"><b style="font-size:15px">Pilt</b>${q.img ? `<div class="pic">${imgHTML(q)}<div style="display:grid;gap:8px"><div class="seg" data-pos><button aria-pressed="${q.pos === 'q'}" data-p="q">Küsimuse juures</button><button aria-pressed="${q.pos === 'expl'}" data-p="expl">Selgituse juures</button></div><button class="b q sm" data-rmimg>Eemalda pilt</button></div></div>` : `<label class="drop">📷 Lisa pilt telefonist või arvutist<input type="file" accept="image/*" data-file hidden></label>`}<span class="cnt" data-imginfo>${q.img ? 'Pildist on kaks suurust: teler 1920 px, telefonid 1280 px. „Selgituse juures“ ei reeda pilt vastust.' : 'Redaktor teeb igast pildist kaks suurust: telerile full HD (1920 px) ja telefonidele 1280 px'}</span></div>
+    <div class="f" style="display:grid;gap:8px"><b style="font-size:15px">Pilt</b>${q.img ? `<div class="pic">${imgHTML(q)}<div style="display:grid;gap:8px"><div class="seg" data-pos><button aria-pressed="${q.pos === 'q'}" data-p="q">Küsimuse juures</button><button aria-pressed="${q.pos === 'expl'}" data-p="expl">Selgituse juures</button><button aria-pressed="${q.pos === 'blur'}" data-p="blur">🔍 Hägune, teravneb puldist</button></div><button class="b q sm" data-rmimg>Eemalda pilt</button></div></div>` : `<label class="drop">📷 Lisa pilt telefonist või arvutist<input type="file" accept="image/*" data-file hidden></label>`}<span class="cnt" data-imginfo>${q.img && q.pos === 'blur' ? (q.bl && q.bl.length === 4 ? '🔍 Hägune pilt: algul väga udune, sina teed puldist 5 astmega teravamaks. Telefonid saavad ainult lubatud astme pildi. Õige vastus annab 5 p (1. aste) kuni 1 p (terav pilt).' : 'Teen häguseid pilte…') : q.img ? 'Pildist on kaks suurust: teler 1920 px, telefonid 1280 px. „Selgituse juures“ ei reeda pilt vastust.' : 'Redaktor teeb igast pildist kaks suurust: telerile full HD (1920 px) ja telefonidele 1280 px'}</span></div>
     <div style="display:grid;gap:8px"><b style="font-size:15px">Video (YouTube)</b><span class="cnt" style="margin-top:-4px">Lae video YouTube'i nähtavusega „Varjatud“ ja kleebi siia link. Video näidatakse ainult teleris, küsimus jääb ülaserva.</span>
     <input class="in" data-f="yt" placeholder="https://youtu.be/..." value="${esc(q.yt || '')}" inputmode="url">
     <div class="two"><label class="f" style="font-size:14px">Algus<input class="in" data-f="ys" placeholder="0:00" value="${esc(q.ys || '')}"></label><label class="f" style="font-size:14px">Lõpp<input class="in" data-f="ye" placeholder="video lõpuni" value="${esc(q.ye || '')}"></label></div>
@@ -191,8 +191,8 @@ M: märkus sulle (pole kohustuslik)</pre>
     if (d.closeed != null) { openEd = false; refreshEd(); const c = app.querySelector(`.qc[data-i="${sel}"]`); c && c.scrollIntoView({ block: 'center' }); return; }
     if (d.del != null) { if (!delArm) { delArm = true; refreshEd(); return; } lastAct = 'küsimuse ' + (sel + 1) + ' kustutamine'; const z = Z(); z.qs.splice(sel, 1); if (!z.qs.length) z.qs.push(blankQ()); sel = Math.min(sel, z.qs.length - 1); delArm = false; refreshList(); refreshEd(); saved(); say('Küsimus kustutatud. Ajaloost saad selle tagasi.'); return; }
     if (d.m) { pvMode = d.m; refreshEd(); return; }
-    if (d.p) { lastAct = 'pildi asukoht'; Z().qs[sel].pos = d.p; refreshEd(); refreshCard(); saved(); return; }
-    if (d.rmimg != null) { lastAct = 'pildi eemaldamine'; Z().qs[sel].img = ''; refreshEd(); refreshCard(); saved(); return; }
+    if (d.p) { lastAct = 'pildi asukoht'; const q = Z().qs[sel]; q.pos = d.p; refreshEd(); refreshCard(); saved(); if (d.p === 'blur' && !(q.bl && q.bl.length === 4)) makeBlur(q); return; }
+    if (d.rmimg != null) { lastAct = 'pildi eemaldamine'; Z().qs[sel].img = ''; Z().qs[sel].bl = null; refreshEd(); refreshCard(); saved(); return; }
     if (d.hist != null) { app.querySelector('[data-ov=hist]').hidden = false; loadHist(); return; }
     if (d.rest != null) { const h = HIST[+d.rest]; if (!h) return; const z = Z(); await snapshot(z, 'taastamine'); const nz = normQuiz(clean(h.z)); nz.id = z.id; quizzes[z.id] = nz; await Lib.save(nz); pre = clean(nz); closeOv(); sel = 0; render(); say(`Taastatud seis „${fmtTime(h.t)}“. Praegune seis jäi ka ajalukku alles.`); return; }
     if (d.set != null) { app.querySelector('[data-ov=set]').hidden = false; return; }
@@ -227,10 +227,20 @@ M: märkus sulle (pole kohustuslik)</pre>
       lastAct = 'pildi lisamine'; const info = app.querySelector('[data-imginfo]'); if (info) info.textContent = 'Teen pildist kaks suurust ja salvestan…';
       const tv = await resizeFile(f, 1920, false, .82), ph = await resizeFile(f, 1280, false, .8), id = 'm' + rid(10).toLowerCase();
       await DB.set(`${LIB}/media/${id}`, { tv: tv.url, ph: ph.url }); MEDIA[id] = { tv: tv.url, ph: ph.url };
-      const q = z.qs[sel]; q.img = id; q.pos = q.pos || 'q'; refreshEd(); refreshCard(); saved();
+      const q = z.qs[sel]; q.img = id; q.pos = q.pos || 'q'; q.bl = null; refreshEd(); refreshCard(); saved(); if (q.pos === 'blur') { await makeBlur(q); return; }
       const i2 = app.querySelector('[data-imginfo]'); if (i2) i2.innerHTML = `Algne ${Math.round(f.size / 1024)} KB → <b>teler</b> ${kb(tv.url)} KB (${tv.w}×${tv.h}) · <b>telefonid</b> ${kb(ph.url)} KB (${ph.w}×${ph.h})`;
     } catch (err) { say('Pilti ei saanud lugeda. Proovi mõnda teist pilti.'); }
   });
+
+  /* hägune pilt: 4 udust astet eraldi failidena (5. aste on terav pilt ise) */
+  async function makeBlur(q) {
+    const img = q.img; try {
+      const src = await getMedia(img, 'tv'); if (!src) throw 0;
+      const lv = await blurLevels(src), ids = [];
+      for (const u of lv) { const id = 'm' + rid(10).toLowerCase(); await DB.set(`${LIB}/media/${id}`, { tv: u }); MEDIA[id] = { tv: u }; ids.push(id); }
+      if (q.img !== img) return; q.bl = ids; lastAct = 'hägune pilt'; refreshEd(); refreshCard(); saved();
+    } catch (e) { say('Häguseid pilte ei saanud teha. Proovi pilt uuesti lisada.'); }
+  }
 
   /* ---------- teleris käiv mäng (pulti avamiseks) ---------- */
   let liveUnsub = null;

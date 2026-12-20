@@ -25,6 +25,7 @@ async function startPlayer(root, code) {
 
   /* ---------- väiksed osad ---------- */
   const SLOT = {
+    bdots: () => { const s = S(), a = Game.ans(G, s.q, pid) != null && G.alv && G.alv[s.q] && G.alv[s.q][pid]; return blurDots(s) + (a ? ` <b>· vastasid ${a}. astmel, õige vastus annab ${6 - a} p</b>` : ' <b>· mida varem vastad, seda rohkem punkte</b>'); },
     pcount: () => String(Game.players(G).length),
     sig,
     pre: () => { const x = me() && me().pre; if (!x || !x.n) return ''; return x.d >= x.n ? '<span style="font-size:13px;color:var(--acc2);font-weight:700">✓ Kõik pildid on telefonis</span>' : `<span style="font-size:13px;display:flex;justify-content:space-between"><span>🖼 Pildid telefoni</span><b>${x.d} / ${x.n}</b></span><div class="pbar"><i style="width:${Math.round(x.d / x.n * 100)}%"></i></div><span class="muted" style="font-size:12px">Laeb taustal, mängida saab kohe.</span>`; },
@@ -73,7 +74,7 @@ async function startPlayer(root, code) {
     lobby: () => `<span data-slot="sig"></span>${brand('Oled mängus', G.meta.title)}<div class="panel center"><img src="${esc(Game.avatar(me()))}" alt="" style="width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 3px var(--gold)"><p class="big">Tere, ${esc(me().name)}!</p><p class="muted">Vaata telerit, mäng algab kohe. Küsimused tulevad siia ja vastuse kirjutad ise.</p><p>Mängijaid praegu: <b data-slot="pcount"></b></p></div>
       ${jmax() ? `<div class="panel jinfo">🎄 Sul on mängus <b>${jmax() === 1 ? 'üks joker' : jmax() + ' jokkerit'}</b>. Vali ise küsimus, mille punktid lähevad topelt.</div>` : ''}<div class="panel" data-slot="pre" style="display:grid;gap:6px;padding:12px"></div>`,
     question: k => { const q = S().q, x = (G.qs && G.qs[q]) || {}, stt = k.split(':')[2], vid = k.split(':')[3] === 'v', a = Game.ans(G, q, pid);
-      const head = `<div class="ptop">${tag(q)}<span data-slot="sig"></span>${S().endsAt ? '<span class="ptime" data-timer></span>' : ''}</div><p class="pq${(x.q || '').length > 230 ? ' long' : ''}">${esc(x.q)}</p>${x.img ? `<img class="pimg" data-mid="${esc(x.img)}" alt="Küsimuse pilt">` : ''}${x.h ? `<p class="phint"><b>Vihje:</b> ${esc(x.h)}</p>` : ''}${vid ? '<div class="netb ok" style="background:rgba(91,214,160,.15);color:var(--acc2);border:1px solid rgba(91,214,160,.5)"><span>🎬</span><span>Vaata telerit, video mängib<small style="color:var(--muted)">Vastata saad juba praegu</small></span></div>' : ''}<div data-slot="joker"></div>`;
+      const head = `<div class="ptop">${tag(q)}<span data-slot="sig"></span>${S().endsAt ? '<span class="ptime" data-timer></span>' : ''}</div><p class="pq${(x.q || '').length > 230 ? ' long' : ''}">${esc(x.q)}</p>${x.img ? `<img class="pimg" data-mid="${esc(x.img)}" alt="Küsimuse pilt">` : ''}${x.bl ? '<div class="blurw"><img class="pimg" data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div>' : ''}${x.h ? `<p class="phint"><b>Vihje:</b> ${esc(x.h)}</p>` : ''}${vid ? '<div class="netb ok" style="background:rgba(91,214,160,.15);color:var(--acc2);border:1px solid rgba(91,214,160,.5)"><span>🎬</span><span>Vaata telerit, video mängib<small style="color:var(--muted)">Vastata saad juba praegu</small></span></div>' : ''}<div data-slot="joker"></div>`;
       if (stt === 'done') return head + `<div class="panel center"><p class="big">Vastus saadetud ✓</p><div class="mine">${esc(a)}</div><button class="btn ghost" id="editb">Muuda vastust</button><p class="muted">${S().endsAt ? 'Vastust saab muuta, kuni aeg on läbi.' : 'Vastust saab muuta, kuni saatejuht vastused lukustab.'}</p></div>`;
       if (stt === 'late') return head + `<div class="panel center"><p class="big">Aeg sai otsa</p><p class="muted">Seekord jäi vastus andmata.</p></div>`;
       return head + `<form class="panel" id="af"><label for="ans">Sinu vastus</label><textarea id="ans" maxlength="160" rows="3" placeholder="Kirjuta vastus siia" autocomplete="off">${esc(a || draft || LS.get(dkey()) || '')}</textarea><button class="btn" type="submit">Saada vastus</button>${weak ? '<p class="muted small">⚠ Levi on nõrk: saada vastus pigem varem, see võib kohale jõuda paar sekundit hiljem.</p>' : ''}</form>`; },
@@ -113,6 +114,7 @@ async function startPlayer(root, code) {
   function patch() {
     app.querySelectorAll('[data-slot]').forEach(el => { const f = SLOT[el.dataset.slot]; if (!f) return; const h = f(); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
     app.querySelectorAll('img[data-mid]:not([src])').forEach(async im => { const u = await getMedia(im.dataset.mid, 'ph'); if (u) im.src = u; });
+    blurSync(app, S(), 'ph');
     tick();
   }
 
@@ -131,7 +133,7 @@ async function startPlayer(root, code) {
     const af = $('#af');
     if (af) af.onsubmit = e => { e.preventDefault(); const s = S(); if (s.phase !== 'question' || late()) return; const v = $('#ans').value.trim().slice(0, 160); if (!v) return;
       editing = false; draft = ''; LS.del(dkey()); const tx = $('#ans'); if (tx) tx.value = ''; const b = af.querySelector('button'); b.disabled = true; let sent = false;
-      DB.set(p(`answers/${s.q}/${pid}`), v).then(() => { sent = true; });
+      DB.set(p(`answers/${s.q}/${pid}`), v).then(() => { sent = true; }); if (s.bl) DB.set(p(`alv/${s.q}/${pid}`), s.bl);
       setTimeout(() => { if (!sent && b.isConnected) b.textContent = 'Saadan kohe, kui ühendus tuleb…'; }, 1200);
       setTimeout(render, 60); };
     const eb = $('#editb'); if (eb) eb.onclick = () => { editing = true; render(); };
