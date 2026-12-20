@@ -54,7 +54,9 @@ function localBackend() {
   const setAt = (t, p, v) => { const ks = p.split('/'); let o = t; for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; } const l = ks[ks.length - 1]; if (v === null || v === undefined) delete o[l]; else o[l] = JSON.parse(JSON.stringify(v)); };
   const fire = () => { const t = read(); subs.forEach(s => s.cb(getAt(t, s.p) ?? null)); };
   if (bc) bc.onmessage = fire; else addEventListener('storage', e => { if (e.key === K) fire(); });
-  const write = f => { const t = read(); f(t); try { localStorage.setItem(K, JSON.stringify(t)); } catch (e) { console.warn(e); } bc && bc.postMessage(1); setTimeout(fire); return Promise.resolve(); };
+  /* mitu vahekaarti kirjutavad sama localStorage'i kirjet: lukk hoiab ära, et üks kirjutus teise üle sõidaks (Firebase'is seda muret pole) */
+  const write0 = f => { const t = read(); f(t); try { localStorage.setItem(K, JSON.stringify(t)); } catch (e) { console.warn(e); } bc && bc.postMessage(1); setTimeout(fire); };
+  const write = f => navigator.locks ? navigator.locks.request(K, () => write0(f)) : (write0(f), Promise.resolve());
   return {
     offset: () => 0, conn: cb => cb(true), online: () => {}, onDisc: () => {}, offDisc: () => {},
     get: p => Promise.resolve(getAt(read(), p) ?? null),
