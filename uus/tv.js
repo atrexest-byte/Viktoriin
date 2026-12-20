@@ -81,7 +81,7 @@ async function startTV(root) {
       <div class="lkhead"><p class="qq">${esc(x.q)}</p><div class="ok2"><span>ÕIGE VASTUS</span><b>${esc(A.a)}</b>${A.e ? `<p class="exl"><b>💬</b> ${esc(A.e)}</p>` : ''}${A.img ? `<img data-mid="${esc(A.img)}" alt="">` : ''}</div></div>
       ${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}
       <div class="one${many ? ' manyp' : ''}"><div class="agrid ${many ? 'many' : ''}${np > 12 ? ' lots' : ''}" data-cards></div><div class="lbx" data-slot="lbx"></div></div>
-      <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="boardb">Näita seisu →</button></span></div>`; },
+      <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="reopenb">↩ Ava uuesti</button><button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="boardb">Näita seisu →</button></span></div>`; },
     board: () => { const q = S().q, sec = isSecret(q), np = Game.players(G).length;
       return `<div class="trow">${tag(q)}<span data-slot="badge"></span><span class="muted" style="font-size:1.05em">Õige vastus: <b style="color:var(--ink)">${esc(mainAns((G.ans && G.ans[q] && G.ans[q].a) || fullQ(q).a))}</b></span></div>
       <div class="bdw">${sec ? `<div class="bdsec"><span class="e">🤫</span><h2 class="bh2">Seis on salajane</h2><p class="muted">${q < N() - 1 ? `Jäänud on ${N() - q - 1} küsimust. ` : 'Kõik küsimused on läbi! '}Kogupunktid ja kohad avatakse lõpus.</p><h3>${q + 1}. küsimuse punktid</h3><div class="bdg" data-slot="bdgain"></div></div>`
@@ -304,7 +304,8 @@ async function startTV(root) {
     on('fsb', toggleFS);
     on('edb', () => go(''));
     on('startb', () => { SFX.unlock(); Act.start(); });
-    on('lockb', () => { if (locking) return; locking = true; Act.lock(); });
+    on('lockb', () => { if (locking || Act.justStarted()) return; locking = true; Act.lock(); });
+    on('reopenb', () => { if (confirm('Avad selle küsimuse vastamise uuesti? Antud vastused jäävad alles ja aeg algab otsast.')) Act.reopen(); });
     on('ttoolsb', () => { const t = document.createElement('div'); t.className = 'tvmodal'; t.innerHTML = `<div class="hd2"><h3>Aeg</h3><div class="rbt"><button id="m_hold">${S().hold != null ? '▶ Aeg jookseb edasi' : '⏸ Aeg seisma'}</button><button id="m_add">+30 sekundit</button><button id="m_x">Sulge</button></div></div>`; tv.appendChild(t); t.onclick = e => { if (e.target.id === 'm_hold') Act.hold(); if (e.target.id === 'm_add') Act.add30(); if (e.target.closest('button') || e.target === t) t.remove(); }; });
     on('nextb', () => Act.next());
     on('boardb', () => Act.board());

@@ -75,10 +75,10 @@ async function startPult(root) {
     video: () => { const q = S().q, x = fq(q); return `${head()}<div class="rmh">${tagq('Videoküsimus ·', q)}<span class="pill" data-slot="vidst"></span></div><p class="rq">${esc(x.q)}</p><div class="sec"><small>🔒 ÕIGE VASTUS, NÄED AINULT SINA</small><b>${esc(x.a)}</b></div>
       <div class="rbt"><div class="r2"><button data-a="vpause" data-slot="vpb"></button><button data-a="vrestart">↺ Algusest</button></div><button data-a="vdone">⏭ Jäta video vahele</button><button class="main" data-a="vdone">▶ Alusta vastamist</button></div><ul class="rl" data-slot="status"></ul>${menu()}`; },
     grading: () => { const q = S().q, x = fq(q), nx = q < N() - 1 ? fq(q + 1) : null; return `${head()}<div class="rmh">${tagq('Hindamine ·', q)}<span class="muted small" data-slot="gcnt"></span></div><div class="sec"><small>ÕIGE VASTUS</small><b>${esc(x.a)}</b>${x.n ? `<p class="muted small" style="margin-top:4px">📝 ${esc(x.n)}</p>` : ''}</div><p class="muted small">Täpselt samad vastused on ühel real: üks vajutus annab punktid kõigile.</p><div class="ga" data-slot="groups"></div>
-      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}</div>` : ''}<div class="rbt"><button class="main" data-a="board">Näita seisu →</button><div class="r2"><button data-a="pause">⏸ Paus</button><button data-a="mute" data-slot="snd"></button></div></div>${menu()}`; },
+      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}</div>` : ''}<div class="rbt"><button class="main" data-a="board">Näita seisu →</button><div class="r2"><button data-a="pause">⏸ Paus</button><button data-a="reopen">↩ Ava vastamine uuesti</button></div></div>${menu()}`; },
     board: () => { const q = S().q, nx = q < N() - 1 ? fq(q + 1) : null, sec = q >= Game.hide(G) && Game.hide(G) < N(), rows = Game.table(G, q);
       return `${head()}<div class="rmh">${tagq('Seis ·', q)}<span class="pill">${sec ? '🤫 salajane' : 'teleris'}</span></div>${sec ? '<p class="muted small">Teleris on näha ainult selle küsimuse punktid. Sina näed siin ka kogusummat.</p>' : ''}<ul class="rl">${rows.map(r => `<li><span>${r.pl}. ${av(r.p)}${esc(r.name)}</span><span><span class="ok">${r.g ? '+' + r.g : ''}</span> <b>${r.s}</b></span></li>`).join('')}</ul>
-      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}</div>` : ''}<div class="rbt"><button class="main" data-a="next">${nx ? 'Järgmine küsimus →' : 'Õhtu parim küsimus ⭐'}</button><div class="r2"><button data-a="pause">⏸ Paus</button><button data-a="mute" data-slot="snd"></button></div></div>${menu()}`; },
+      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}</div>` : ''}<div class="rbt"><button class="main" data-a="next">${nx ? 'Järgmine küsimus →' : 'Õhtu parim küsimus ⭐'}</button><div class="r2"><button data-a="pause">⏸ Paus</button></div></div>${menu()}`; },
     pause: () => { const pz = S().pause; return `${head()}<div class="center" style="margin:16px 0"><span style="font-size:46px;line-height:1">${esc(pz.ic || '⏸')}</span><b class="big">${esc(pz.ti)}</b><span class="muted">${pz.until ? 'Teleris loeb aeg maha' : 'Ilma ajata'}${pz.show ? ' · seis on teleris' : ''}</span></div><div class="rbt"><button class="main" data-a="unpause">▶ Jätka mängu</button></div>${menu()}`; },
     vote: () => `${head()}<div class="rmh"><span class="tg" style="font-size:12px">⭐ Õhtu parim küsimus</span><span class="pill" data-slot="vcnt"></span></div><p class="muted">Mängijad hääletavad telefonis. Teleris on näha, kes on juba hääletanud.</p><div class="rbt"><button class="main" data-a="vopen">Ava tulemused →</button></div>${menu()}`,
     voteres: () => `${head()}<div class="rmh"><span class="tg" style="font-size:12px">⭐ Tulemused</span></div><ul class="rl" data-slot="vres"></ul><div class="rbt"><button class="main" data-a="vnext" data-slot="vbtn"></button></div>${menu()}`,
@@ -130,7 +130,7 @@ async function startPult(root) {
       DB.push(p('msgs'), { to: msgAll ? 'all' : ids, x, t: now() }).then(() => { tx.value = ''; say('Sõnum saadetud ✉️'); if (navigator.vibrate) navigator.vibrate(15); }); return; }
     if (d.merge) { const [a, b] = d.merge.split(','); Act.merge(a, b).then(() => say('Ühendatud: vastused ja punktid on nüüd ühe nime all.')); return; }
     const A = {
-      start: () => Act.start(), lock: () => Act.lock(), board: () => Act.board(), hold: () => Act.hold(), add30: () => Act.add30(), next: () => Act.next(),
+      start: () => Act.start(), lock: () => { if (Act.justStarted()) { say('Küsimus algas just. Kui tahad tõesti lukustada, vajuta mõne sekundi pärast uuesti.'); return; } Act.lock(); }, board: () => Act.board(), reopen: () => { if (confirm('Avad selle küsimuse vastamise uuesti? Antud vastused jäävad alles ja aeg algab otsast.')) Act.reopen(); }, hold: () => Act.hold(), add30: () => Act.add30(), next: () => Act.next(),
       pause: () => { sub = 'pz'; render(); }, pzgo: () => { Act.pause(pauseFromForm(pzSt, G)); sub = null; render(); }, unpause: () => Act.unpause(),
       mute: () => DB.set(p('ctl/mute'), !(G.ctl && G.ctl.mute)),
       vpause: () => Act.vid(S().vid && S().vid.s === 'pause' ? 'play' : 'pause'), vrestart: () => Act.vid('restart'), vdone: () => Act.vidDone(),
@@ -159,7 +159,7 @@ async function startPult(root) {
   let pLock = '';
   setInterval(() => {
     if (!G || !G.meta || !code) return; const s = S();
-    if (s.phase === 'question' && s.endsAt && s.hold == null && (!s.vid || s.vid.s === 'done') && now() > s.endsAt + 1500 && pLock !== code + ':' + s.q) { pLock = code + ':' + s.q; Act.lock(); }
+    if (s.phase === 'question' && s.endsAt && s.hold == null && (!s.vid || s.vid.s === 'done') && now() > s.endsAt + 1500 && pLock !== code + ':' + s.q + ':' + (s.at || 0)) { pLock = code + ':' + s.q + ':' + (s.at || 0); Act.lock(); }
     if (G.meta.test && Z && (s.phase === 'lobby' || s.phase === 'question' || s.phase === 'vote')) Bots.step(G, Z, code);
   }, 1000);
   keepAwake();

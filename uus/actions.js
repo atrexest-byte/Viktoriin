@@ -45,7 +45,7 @@ const Act = {
   time() { return Game.set(Act.G).time ?? 60; },
   goQ(i) {
     const yt = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].yt, t = Act.time();
-    return DB.set(Act.p('state'), { phase: 'question', q: i, endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null });
+    return DB.set(Act.p('state'), { phase: 'question', q: i, at: now(), endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null });
   },
   start() { return Act.goQ(0); },
   vid(s) { const v = Act.S().vid || { n: 0 }; return DB.update(Act.p('state'), { vid: { s, n: (v.n || 0) + 1 } }); },
@@ -58,6 +58,12 @@ const Act = {
     await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && q.pos === 'expl' ? q.img : '' });
     return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now() });
   },
+  /* kogemata lukustamise vastu: vastused alles, küsimus avatakse uuesti täis ajaga */
+  reopen() {
+    const s = Act.S(); if (s.phase !== 'grading') return; const t = Act.time();
+    return Promise.all([DB.remove(Act.p('ans/' + s.q)), DB.set(Act.p('state'), { phase: 'question', q: s.q, at: now(), endsAt: t ? now() + t * 1000 + 600 : 0 })]);
+  },
+  justStarted() { const s = Act.S(); return s.phase === 'question' && s.at && now() - s.at < 3000; },
   mark(q, ids, v) { const o = {}; ids.forEach(id => o[id] = v); return DB.update(Act.p('marks/' + q), o); },
   board() { const s = Act.S(); if (s.phase !== 'grading') return; return DB.set(Act.p('state'), { phase: 'board', q: s.q, at: now() }); },
   next() { const s = Act.S(), N = Game.N(Act.G); return s.q < N - 1 ? Act.goQ(s.q + 1) : DB.set(Act.p('state'), { phase: 'vote', q: N - 1 }); },
