@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eelvaade: hägune pildiküsimus</title>
+<style>
+  :root{--bg:#0d1f19;--pn:#14291f;--gold:#f0c45a;--ink:#f3efe2;--mu:#9fb1a6;--acc:#5bd6a0}
+  *{box-sizing:border-box}body{margin:0;background:#081510;color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:18px}
+  h1{font:600 22px Georgia,serif;margin:0 0 4px}p.l{color:var(--mu);margin:0 0 16px;max-width:900px}
+  .row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .lab{font-size:12px;letter-spacing:.08em;color:var(--mu);margin:0 0 6px;text-transform:uppercase}
+  /* teler */
+  .tv{width:760px;max-width:100%;aspect-ratio:16/9;background:radial-gradient(circle at 30% 0,#1b3a2c,var(--bg));border-radius:14px;padding:22px;display:grid;grid-template-rows:auto 1fr;gap:14px;border:6px solid #000}
+  .tg{display:flex;justify-content:space-between;align-items:center}.tg span{background:rgba(240,196,90,.14);color:var(--gold);padding:4px 12px;border-radius:99px;font-size:14px}
+  .tvb{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;align-items:center;min-height:0}
+  .tvb .q{font:600 24px Georgia,serif}
+  .pic{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+  .pic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s}
+  .st{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:var(--gold);padding:4px 10px;border-radius:99px;font-size:13px;display:flex;gap:6px;align-items:center}
+  .st i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}.st i.on{background:var(--gold)}
+  /* telefon */
+  .ph{width:250px;background:var(--bg);border:6px solid #000;border-radius:28px;padding:14px;display:grid;gap:10px}
+  .ph .q{font-size:15px;font-weight:600}.ph .pic{aspect-ratio:4/3}
+  .ph input{width:100%;padding:10px;border-radius:10px;border:1px solid #2f4a3c;background:#0a1813;color:var(--ink);font-size:15px}
+  .ph .b{background:var(--acc);color:#05261a;border:0;border-radius:10px;padding:10px;font-weight:700}
+  /* pult */
+  .pu{width:250px;background:var(--pn);border:6px solid #000;border-radius:28px;padding:14px;display:grid;gap:10px}
+  .sec{border:1px solid rgba(240,196,90,.5);border-radius:10px;padding:8px 10px;font-size:13px}.sec small{color:var(--gold);display:block;font-size:10px;letter-spacing:.08em}
+  .sh{background:var(--gold);color:#2a1c00;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;cursor:pointer}
+  .sh:disabled{opacity:.45;cursor:default}.gh{background:transparent;border:1px solid #3c5a4a;color:var(--ink);border-radius:12px;padding:10px;cursor:pointer}
+  .nt{color:var(--mu);font-size:12px}
+  .how{margin-top:20px;max-width:1000px;color:var(--mu);font-size:14px}.how b{color:var(--ink)}
+</style></head><body>
+<h1>Eelvaade: hägune pildiküsimus, 5 astet</h1>
+<p class="l">Vajuta puldis „🔍 Teravamaks“ ja vaata, kuidas teleri ja mängija telefoni pilt koos teravneb. See on ainult eelvaade, mängu sisse pole veel midagi ehitatud. Näidispilt on joonistatud, päris mängus oleks seal sinu foto.</p>
+<div class="row">
+  <div><p class="lab">Teler</p><div class="tv">
+    <div class="tg"><span>Küsimus 12 / 27 · 🖼 Pildiküsimus</span><span>⏱ 0:47</span></div>
+    <div class="tvb"><div class="q">Mis koht see on?</div><div class="pic"><img id="tvImg" alt=""><div class="st" id="tvSt"></div></div></div>
+  </div></div>
+  <div><p class="lab">Mängija telefon</p><div class="ph">
+    <div class="nt">Küsimus 12 / 27</div><div class="q">Mis koht see on?</div>
+    <div class="pic"><img id="phImg" alt=""><div class="st" id="phSt"></div></div>
+    <input placeholder="Sinu vastus"><button class="b">Saada vastus</button>
+  </div></div>
+  <div><p class="lab">Pult (sinu telefon)</p><div class="pu">
+    <b>Küsimus 12 · pilt</b>
+    <div class="sec"><small>🔒 ÕIGE VASTUS</small>Talvine talumaja</div>
+    <button class="sh" id="sharp">🔍 Teravamaks (1/5)</button>
+    <button class="gh" id="reset">↺ Tagasi häguseks</button>
+    <span class="nt">Mängijad saavad vastata kogu aeg. Teravamaks tegemine on alati sinu käes, iseenesest pilt ei muutu.</span>
+  </div></div>
+</div>
+<div class="how"><b>Miks seda ei saa petta:</b> telefoni ei saadeta kunagi teravat pilti. Redaktor teeb pildi üleslaadimisel valmis 5 eraldi faili: 1. aste on väike ja väga udune, iga järgmine on suurem ja selgem, 5. on terav. Telefon saab alati ainult selle astme faili, mille sina puldis lubanud oled. Nii ei ole telefonis midagi teravamat, mida arendustööriistade või pildi eraldi avamisega kätte saada. Selles eelvaates on samamoodi: iga aste on eraldi valmis tehtud pilt, mitte udu terava pildi peal.</div>
+<script>
+const W = 800, H = 600;
+function scene(c) { // näidispilt: talumaja, kuusk, kuu
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1d3a'); g.addColorStop(1, '#36507a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#fdf3c4'; x.beginPath(); x.arc(640, 110, 52, 0, 7); x.fill();
+  x.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { x.globalAlpha = .5 + Math.random() * .5; x.fillRect((i * 97) % W, (i * 53) % 330, 3, 3); } x.globalAlpha = 1;
+  x.fillStyle = '#eef3fb'; x.beginPath(); x.moveTo(0, 440); x.quadraticCurveTo(400, 380, 800, 450); x.lineTo(800, 600); x.lineTo(0, 600); x.fill();
+  x.fillStyle = '#9b2f24'; x.fillRect(250, 300, 260, 170);
+  x.fillStyle = '#5a3a2a'; x.beginPath(); x.moveTo(225, 305); x.lineTo(380, 190); x.lineTo(535, 305); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(225, 305); x.lineTo(380, 190); x.lineTo(535, 305); x.lineTo(515, 290); x.lineTo(380, 205); x.lineTo(245, 290); x.fill();
+  x.fillStyle = '#ffd56b'; [[285, 340], [430, 340]].forEach(([a, b]) => x.fillRect(a, b, 50, 50)); x.fillStyle = '#4a2b1c'; x.fillRect(360, 380, 42, 90);
+  x.fillStyle = '#d9e2ee'; x.fillRect(450, 215, 28, 60);
+  const tree = (cx, by, s) => { x.fillStyle = '#1f5b3a'; for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(cx, by - s * (1.4 - k * .35)); x.lineTo(cx - s * (.5 + k * .12), by - s * (.55 - k * .25)); x.lineTo(cx + s * (.5 + k * .12), by - s * (.55 - k * .25)); x.fill(); } x.fillStyle = '#4a2b1c'; x.fillRect(cx - 8, by - 12, 16, 22); };
+  tree(130, 470, 210); tree(650, 480, 170);
+  x.fillStyle = '#e8574e'; [[110, 330], [150, 380], [120, 420], [640, 380], [665, 420]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 7, 0, 7); x.fill(); });
+}
+// 5 eraldi valmis tehtud faili: väike suurus + tugev udu → terav
+const LV = [[48, 26], [96, 14], [200, 7], [400, 3], [800, 0]];
+const src = document.createElement('canvas'); src.width = W; src.height = H; scene(src);
+const files = LV.map(([w, b]) => { const h = Math.round(w * 3 / 4), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.filter = b ? `blur(${b * w / W * 2.2}px)` : 'none'; x.drawImage(src, -w * .05, -h * .05, w * 1.1, h * 1.1); return c.toDataURL('image/jpeg', .8); });
+let lvl = 0;
+const dots = () => '🔍 ' + LV.map((_, i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('') + ` ${lvl + 1}/5`;
+function show() { for (const id of ['tvImg', 'phImg']) document.getElementById(id).src = files[lvl];
+  tvSt.innerHTML = phSt.innerHTML = dots();
+  sharp.disabled = lvl >= 4; sharp.textContent = lvl >= 4 ? '✓ Pilt on terav' : `🔍 Teravamaks (${lvl + 2}/5)`; }
+sharp.onclick = () => { if (lvl < 4) { lvl++; show(); } }; reset.onclick = () => { lvl = 0; show(); };
+show();
+</script></body></html>
