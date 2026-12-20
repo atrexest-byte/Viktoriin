@@ -31,7 +31,8 @@ async function createGame(z, test = 0) {
   const set = { time: z.time ?? 60, jok: z.jok ?? 1, pub: z.pub ?? 75, snd: z.snd !== false, host: z.host || '' };
   const qs = {};
   z.qs.forEach((q, i) => { const bl = !q.img ? 0 : q.pos === 'blur' && q.bl && q.bl.length === 4 && (q.blm || 'blur') === 'blur' ? 1 : q.pos === 'tiles' && q.bl && q.blm === 'tiles' ? 3 : q.pos === 'zoom' && q.bl && q.bl.length === 4 && q.blm === 'zoom' ? 2 : 0;
-  qs[i] = { q: q.q || '', h: q.h || '', img: q.img && q.pos === 'q' && !bl ? q.img : '', xi: q.img && q.pos === 'expl' ? q.img : '', bl, yt: ytId(q.yt) ? 1 : 0 }; });
+  let ot = null; if (isOrd(q)) { const p = q.ord.map((o, k) => k); do { for (let k = p.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [p[k], p[j]] = [p[j], p[k]]; } } while (p.every((v, k) => v === k)); ot = p.map(k => q.ord[k].t || ''); }
+  qs[i] = { ot, q: q.q || '', h: q.h || '', img: q.img && q.pos === 'q' && !bl ? q.img : '', xi: q.img && q.pos === 'expl' ? q.img : '', bl, yt: ytId(q.yt) ? 1 : 0 }; });
   const meta = { created: Date.now(), quiz: z.id, title: z.title || '', sub: z.sub || '', th: z.th || 'joul', ic: z.ic || 'kuusk', icimg: z.icimg || '', bgimg: z.bgimg || '', n: z.qs.length, set, test: test || 0 };
   await DB.set(`games/${code}`, { meta, qs, state: { phase: 'lobby', q: 0 } });
   await DB.set(`${LIB}/live`, { code, t: Date.now(), test: test || 0 });
@@ -57,6 +58,11 @@ const Act = {
   async lock() {
     const s = Act.S(); if (s.phase !== 'question') return;
     const q = Act.Z && Act.Z.qs[s.q] || {};
+    if (isOrd(q) && Act.G.qs[s.q] && Act.G.qs[s.q].ot) { /* järjestamine: punktid arvutatakse ise, saatejuht saab muuta */
+      const ot = Act.G.qs[s.q].ot, right = ot.map(t => q.ord.findIndex(o => (o.t || '') === t)), m = {};
+      Object.entries((Act.G.aord && Act.G.aord[s.q]) || {}).forEach(([id, v]) => { const pick = String(v).split(',').map(Number); m[id] = pick.filter((sh, pos) => right[sh] === pos).length; });
+      if (Object.keys(m).length) await DB.update(Act.p('marks/' + s.q), m);
+    }
     await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && (q.pos === 'expl' || q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') ? q.img : '' });
     return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now(), bl: s.bl || null, bm: s.bm || null, to: s.to || null, tn: s.tn || null, bz: s.bz || null });
   },
@@ -89,18 +95,18 @@ const Act = {
   voteNext() { const s = Act.S(), top = Act.voteTop(), b = s.bq || 0; if (b >= top.length) return DB.set(Act.p('state'), { phase: 'reveal', q: s.q, rev: 0 }); return DB.update(Act.p('state'), { bq: b + 1 }); },
   revealNext() { const s = Act.S(), n = Game.players(Act.G).length, r = s.rev || 0; if (r >= n) return Act.credits(); return DB.update(Act.p('state'), { rev: r + 1, revAt: now() }); },
   credits() { return DB.set(Act.p('state'), { phase: 'credits', q: Game.N(Act.G) - 1, at: now() }); },
-  restart() { return DB.update(Act.p(), { tm: null, alv: null, answers: null, marks: null, jokers: null, votes: null, ans: null, react: null, state: { phase: 'lobby', q: 0 } }); },
+  restart() { return DB.update(Act.p(), { aord: null, tm: null, alv: null, answers: null, marks: null, jokers: null, votes: null, ans: null, react: null, state: { phase: 'lobby', q: 0 } }); },
   async end() { const c = Act.code, live = await Lib.live(); await DB.remove('games/' + c); if (live && live.code === c) await DB.remove(`${LIB}/live`); },
   /* mängijate haldus */
   rename(id, name) { return DB.set(Act.p(`players/${id}/name`), name); },
-  async removePlayer(id) { const G = Act.G, u = { [`players/${id}`]: null, [`jokers/${id}`]: null, [`votes/${id}`]: null }; for (let i = 0; i < Game.N(G); i++) { u[`answers/${i}/${id}`] = null; u[`marks/${i}/${id}`] = null; u[`alv/${i}/${id}`] = null; } return DB.update(Act.p(), u); },
+  async removePlayer(id) { const G = Act.G, u = { [`players/${id}`]: null, [`jokers/${id}`]: null, [`votes/${id}`]: null }; for (let i = 0; i < Game.N(G); i++) { u[`answers/${i}/${id}`] = null; u[`marks/${i}/${id}`] = null; u[`alv/${i}/${id}`] = null; u[`aord/${i}/${id}`] = null; } return DB.update(Act.p(), u); },
   async merge(keep, drop) { /* kaks kirjet üheks: puuduvad vastused ja punktid tõstetakse üle */
     const G = Act.G, u = {};
     for (let i = 0; i < Game.N(G); i++) {
       const a1 = Game.ans(G, i, keep), a2 = Game.ans(G, i, drop);
       const m1 = Game.mark(G, i, keep), m2 = Game.mark(G, i, drop);
-      if (a2 != null && (a1 == null || (m2 ?? -1) > (m1 ?? -1))) { u[`answers/${i}/${keep}`] = a2; u[`marks/${i}/${keep}`] = m2 ?? null; u[`alv/${i}/${keep}`] = (G.alv && G.alv[i] && G.alv[i][drop]) || null; }
-      u[`answers/${i}/${drop}`] = null; u[`marks/${i}/${drop}`] = null; u[`alv/${i}/${drop}`] = null;
+      if (a2 != null && (a1 == null || (m2 ?? -1) > (m1 ?? -1))) { u[`answers/${i}/${keep}`] = a2; u[`marks/${i}/${keep}`] = m2 ?? null; u[`alv/${i}/${keep}`] = (G.alv && G.alv[i] && G.alv[i][drop]) || null; u[`aord/${i}/${keep}`] = (G.aord && G.aord[i] && G.aord[i][drop]) || null; }
+      u[`answers/${i}/${drop}`] = null; u[`marks/${i}/${drop}`] = null; u[`alv/${i}/${drop}`] = null; u[`aord/${i}/${drop}`] = null;
     }
     const jk = (G.jokers && G.jokers[drop]) || {}; for (const k in jk) if (jk[k] && !Game.jok(G, keep, +k)) u[`jokers/${keep}/${k}`] = true;
     u[`jokers/${drop}`] = null; u[`players/${drop}`] = null; u[`votes/${drop}`] = null;
@@ -145,6 +151,8 @@ const Bots = (() => {
         if (!plan[k]) plan[k] = t + rnd(2500, s.endsAt ? 14000 : 9000);
         if (t > plan[k] && Game.ans(G, s.q, id) == null && (!s.endsAt || s.hold != null || now() < s.endsAt)) {
           if (jmax && Game.jokUsed(G, id) < jmax && Math.random() < .14) DB.set(p(`jokers/${id}/${s.q}`), true);
+          const ot = G.qs[s.q] && G.qs[s.q].ot;
+          if (ot) { const pick = ot.map((_, k) => k).sort(() => Math.random() - .5); DB.set(p(`aord/${s.q}/${id}`), pick.join(',')); DB.set(p(`answers/${s.q}/${id}`), pick.map(k => ot[k]).join(' → ')); plan[k] = Infinity; return; }
           DB.set(p(`answers/${s.q}/${id}`), answerFor(Z, s.q)); if (s.bl) DB.set(p(`alv/${s.q}/${id}`), s.bl); plan[k] = Infinity;
         }
       });

@@ -77,6 +77,7 @@ async function startPlayer(root, code) {
       const head = `<div class="ptop">${tag(q)}<span data-slot="sig"></span>${S().endsAt ? '<span class="ptime" data-timer></span>' : ''}</div><p class="pq${(x.q || '').length > 230 ? ' long' : ''}${x.bl ? ' pqbl' : ''}">${esc(x.q)}</p>${x.img ? `<img class="pimg" data-mid="${esc(x.img)}" alt="Küsimuse pilt">` : ''}${x.bl ? '<div class="blurw"><img class="pimg" data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div>' : ''}${x.h ? `<p class="phint"><b>Vihje:</b> ${esc(x.h)}</p>` : ''}${vid ? '<div class="netb ok" style="background:rgba(91,214,160,.15);color:var(--acc2);border:1px solid rgba(91,214,160,.5)"><span>🎬</span><span>Vaata telerit, video mängib<small style="color:var(--muted)">Vastata saad juba praegu</small></span></div>' : ''}<div data-slot="joker"></div>`;
       if (stt === 'done') return head + `<div class="panel center"><p class="big">Vastus saadetud ✓</p><div class="mine">${esc(a)}</div><button class="btn ghost" id="editb">Muuda vastust</button><p class="muted">${S().endsAt ? 'Vastust saab muuta, kuni aeg on läbi.' : 'Vastust saab muuta, kuni saatejuht vastused lukustab.'}</p></div>`;
       if (stt === 'late') return head + `<div class="panel center"><p class="big">Aeg sai otsa</p><p class="muted">Seekord jäi vastus andmata.</p></div>`;
+      if (x.ot) { opick = []; return head + `<p class="phint ordinfo">🔢 ${ORD_INFO}</p><div class="panel ordp" id="ordp">${ordHTML()}</div>`; }
       return head + `<form class="panel" id="af"><label for="ans">Sinu vastus</label><textarea id="ans" maxlength="160" rows="3" placeholder="Kirjuta vastus siia" autocomplete="off">${esc(a || draft || LS.get(dkey()) || '')}</textarea><button class="btn" type="submit">Saada vastus</button>${weak ? '<p class="muted small">⚠ Levi on nõrk: saada vastus pigem varem, see võib kohale jõuda paar sekundit hiljem.</p>' : ''}</form>`; },
     grading: () => { const q = S().q; return `<div class="ptop">${tag(q)}<span data-slot="sig"></span></div><div class="panel center" data-slot="gradeinfo"></div><div data-slot="expl"></div>${Game.mark(G, q, pid) != null ? `<div class="stat" data-slot="mystats"></div>${secret(q) ? '<p class="muted center" style="display:block">🤫 Seis on salajane. Kõik selgub lõpus.</p>' : ''}${rxbar()}` : ''}`; },
     pause: () => { const pz = S().pause; return `<span data-slot="sig"></span><div class="center" style="margin-top:10px"><span style="font-size:52px;line-height:1">${esc(pz.ic || '⏸')}</span><b class="big">${esc(pz.ti || 'Paus')}</b><span class="muted" data-slot="pzinfo"></span></div>
@@ -141,7 +142,17 @@ async function startPlayer(root, code) {
     const bv = $('#bqvote'); if (bv) bv.onclick = () => { if (vpick == null || S().phase !== 'vote') return; vEdit = false; DB.set(p('votes/' + pid), vpick); };
     const vc = $('#vchg'); if (vc) vc.onclick = () => { vpick = G.votes[pid]; vEdit = true; render(); };
   }
+  /* järjestamine: koputa sündmusi järjest; uuesti koputus eemaldab */
+  let opick = [];
+  function ordHTML() { const ot = (G.qs[S().q] || {}).ot || [];
+    return `<span class="muted small">Koputa vastuseid selles järjekorras, mida küsimus palub. Uuesti koputades valik kaob.</span><div class="ordlist">${ot.map((t, k) => { const pos = opick.indexOf(k); return `<button type="button" class="ordb${pos >= 0 ? ' on' : ''}" data-ok="${k}"><span class="n">${pos >= 0 ? pos + 1 + '.' : ''}</span><span>${esc(t)}</span></button>`; }).join('')}</div>
+      <div class="ordbt"><button type="button" class="btn ghost" id="ordreset" ${opick.length ? '' : 'disabled'}>Alusta uuesti</button><button type="button" class="btn" id="ordsend" ${opick.length < ot.length ? 'disabled' : ''}>Saada järjekord</button></div>`; }
   app.addEventListener('click', e => {
+    const ob = e.target.closest('[data-ok]'), op = $('#ordp');
+    if (ob && op) { const k = +ob.dataset.ok, ot = (G.qs[S().q] || {}).ot || [], i = opick.indexOf(k); if (i >= 0) opick.splice(i, 1); else opick.push(k); op.innerHTML = ordHTML(); if (navigator.vibrate) navigator.vibrate(8); return; }
+    if (e.target.closest('#ordreset') && op) { opick = []; op.innerHTML = ordHTML(); return; }
+    if (e.target.closest('#ordsend') && op) { const s = S(), ot = (G.qs[s.q] || {}).ot || []; if (s.phase !== 'question' || late() || opick.length < ot.length) return;
+      editing = false; DB.set(p(`aord/${s.q}/${pid}`), opick.join(',')); DB.set(p(`answers/${s.q}/${pid}`), opick.map(k => ot[k]).join(' → ')); setTimeout(render, 60); return; }
     const av = e.target.closest('[data-av]');
     if (av) { pick = { k: av.dataset.av, self: '' }; app.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-pressed', x === av)); const a = AVS.find(x => x.k === pick.k); $('#avbig').src = a.url; $('#avlab').textContent = a.n + ' · ' + a.s; return; }
     if (e.target.closest('#jokb')) { const s = S(); if (s.phase !== 'question' || late()) return;

@@ -991,3 +991,18 @@ img[data-mid]:not([src]){visibility:hidden}
 .zdot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;background:rgba(232,87,78,.85);box-shadow:0 0 0 2px rgba(0,0,0,.5);pointer-events:none}
 .zprev{display:grid;gap:4px}.zprev small{color:var(--muted);font-size:11px}
 .zprev img{width:100%;border-radius:8px;border:1px solid var(--line)}
+/* järjestamise küsimus */
+.seg[data-qtyp]{margin:2px 0 6px}
+.ordf{display:grid;gap:8px}.ordf small{color:var(--muted);font-size:12px}
+.ordr{display:grid;grid-template-columns:22px 1fr 110px;gap:8px;align-items:center}.ordr .n{font-weight:700;color:var(--gold)}
+.ordtv{display:grid;grid-template-columns:1fr 1fr;gap:.7em;font-size:1.5em}
+.ordtv span{display:flex;gap:.6em;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:.6em;padding:.5em .8em}
+.ordtv b{display:grid;place-items:center;min-width:1.8em;height:1.8em;border-radius:50%;background:var(--gold);color:#2a1c00;font-size:.85em}
+.ordinfo{color:var(--gold);font-size:1.15em;margin:0}
+.mq.qord{flex:none}
+.phone .ordinfo{font-size:14px;color:var(--gold)}
+.ordlist{display:grid;gap:8px;margin:8px 0}
+.ordb{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 15px Figtree,sans-serif;min-height:52px;cursor:pointer}
+.ordb .n{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);color:#2a1c00;font-weight:800}
+.ordb.on{border-color:var(--gold)}.ordb.on .n{background:var(--gold);border:0}
+.ordbt{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}

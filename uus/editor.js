@@ -87,7 +87,11 @@ async function startEditor(root) {
     const z = Z(), q = z.qs[sel]; if (!q) return '<div class="pnl"><p class="note">Vali vasakult küsimus.</p></div>'; const [fc, fm] = fit(q.q);
     return `<div class="pnl"><h3><span>Küsimus ${sel + 1}</span><button class="b sm closeed" data-closeed>← Nimekirja</button></h3>
     <label class="f">Küsimus<textarea class="in" rows="5" data-f="q">${esc(q.q)}</textarea><span class="cnt"><span data-len>${q.q.length}</span> tähemärki · <span class="fitmsg ${fc}" data-fit>${fm}</span></span></label>
-    <label class="f">Õige vastus<small>Mängijad näevad seda alles pärast vastamist</small><input class="in" data-f="a" value="${esc(q.a)}"></label>
+    <div class="seg" data-qtyp><button aria-pressed="${!isOrd(q)}" data-qt="n">✏️ Tavaline küsimus</button><button aria-pressed="${isOrd(q)}" data-qt="ord">🔢 Reasta 4 asja</button></div>
+    ${isOrd(q) ? `<div class="f ordf"><b style="font-size:15px">Õige järjekord</b><small>Kirjuta küsimusse, mille järgi reastatakse, näiteks „Reasta telemastid kõrgeimast madalaimani“ või „Pane sündmused toimumise järjekorda“. Siia kirjuta 4 asja õiges järjekorras. Väärtus (aasta, kõrgus vms) ei ole kohustuslik: mängijad seda ei näe, see näidatakse koos õige vastusega. Mängijad näevad asju segamini ja teleris ning telefonis on kirjas: „${ORD_INFO}“</small>
+      ${q.ord.map((o, k) => `<div class="ordr"><span class="n">${k + 1}.</span><input class="in" data-of="${k}" value="${esc(o.t || '')}" placeholder="${['Esimene', 'Teine', 'Kolmas', 'Neljas'][k]}" maxlength="80"><input class="in yr" data-oy="${k}" value="${esc(o.y || '')}" placeholder="Väärtus" maxlength="20"></div>`).join('')}
+      <span class="cnt">Õige vastus: <b data-orda>${esc(ordA(q))}</b></span></div>`
+    : `<label class="f">Õige vastus<small>Mängijad näevad seda alles pärast vastamist</small><input class="in" data-f="a" value="${esc(q.a)}"></label>`}
     <div class="two"><label class="f">Vihje<small>Valikuline, näidatakse küsimuse all</small><input class="in" data-f="h" value="${esc(q.h || '')}" placeholder="Vihjet pole"></label>
     <label class="f">Märkus sulle<small>Näed ainult sina pultis</small><input class="in" data-f="n" value="${esc(q.n || '')}" placeholder="Näiteks: mõlemad peavad olema õiged"></label></div>
     <label class="f">Selgitus<small>Näidatakse pärast vastuste lukustamist teleris ja telefonides</small><textarea class="in" rows="3" data-f="e" placeholder="Huvitav lisainfo vastuse kohta">${esc(q.e || '')}</textarea></label>
@@ -193,6 +197,10 @@ M: märkus sulle (pole kohustuslik)</pre>
     if (d.add != null) { lastAct = 'küsimuse lisamine'; const z = Z(); z.qs.push(blankQ()); sel = z.qs.length - 1; openEd = true; refreshList(); refreshEd(); saved(); const ta = app.querySelector('[data-f=q]'); ta && ta.focus(); return; }
     if (d.closeed != null) { openEd = false; refreshEd(); const c = app.querySelector(`.qc[data-i="${sel}"]`); c && c.scrollIntoView({ block: 'center' }); return; }
     if (d.del != null) { if (!delArm) { delArm = true; refreshEd(); return; } lastAct = 'küsimuse ' + (sel + 1) + ' kustutamine'; const z = Z(); z.qs.splice(sel, 1); if (!z.qs.length) z.qs.push(blankQ()); sel = Math.min(sel, z.qs.length - 1); delArm = false; refreshList(); refreshEd(); saved(); say('Küsimus kustutatud. Ajaloost saad selle tagasi.'); return; }
+    if (d.qt) { const q = Z().qs[sel]; lastAct = 'küsimuse tüüp';
+      if (d.qt === 'ord') { if (!isOrd(q)) { q.ord = Array.from({ length: ORD_N }, () => ({ t: '', y: '' })); q.a = ordA(q); } }
+      else if (isOrd(q)) { q.ord = null; q.a = ''; }
+      refreshEd(); refreshCard(); saved(); return; }
     if (d.m) { pvMode = d.m; refreshEd(); return; }
     if (d.p) { lastAct = 'pildi asukoht'; const q = Z().qs[sel]; q.pos = d.p; refreshEd(); refreshCard(); saved(); if ((d.p === 'blur' || d.p === 'tiles' || d.p === 'zoom') && !lvOK(q)) makeBlur(q); return; }
     if (d.rmimg != null) { lastAct = 'pildi eemaldamine'; Z().qs[sel].img = ''; Z().qs[sel].bl = null; refreshEd(); refreshCard(); saved(); return; }
@@ -211,6 +219,9 @@ M: märkus sulle (pole kohustuslik)</pre>
   app.addEventListener('keydown', e => { const c = e.target.closest('.qc'); if (c && (e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); select(+c.dataset.i); } });
   app.addEventListener('input', e => {
     const t = e.target, d = t.dataset, z = Z(); if (!z && d.pt == null) return;
+    if (d.of != null || d.oy != null) { lastAct = 'küsimuse ' + (sel + 1) + ' muutmine'; const q = z.qs[sel]; if (!isOrd(q)) return; const k = +(d.of ?? d.oy);
+      q.ord[k][d.of != null ? 't' : 'y'] = t.value; q.a = ordA(q); const oa = app.querySelector('[data-orda]'); if (oa) oa.textContent = q.a;
+      app.querySelector('[data-pvbox]').innerHTML = pvHTML(q, sel); refreshCard(); saved(); return; }
     if (d.f) { lastAct = 'küsimuse ' + (sel + 1) + ' muutmine'; const q = z.qs[sel]; q[d.f] = t.value;
       if (d.f === 'q') { app.querySelector('[data-len]').textContent = t.value.length; const [fc, fm] = fit(t.value), f = app.querySelector('[data-fit]'); f.className = 'fitmsg ' + fc; f.textContent = fm; }
       app.querySelector('[data-pvbox]').innerHTML = pvHTML(q, sel); if (['q', 'a', 'h', 'e', 'n', 'yt'].includes(d.f)) refreshCard();

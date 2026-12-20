@@ -149,6 +149,10 @@ function blurLevels(url) {
       return c.toDataURL('image/jpeg', .72); }));
   }; im.src = url; });
 }
+/* ---------- järjestamise küsimus: 4 sündmust ---------- */
+const ORD_N = 4, ORD_INFO = 'Reasta õigesse järjekorda. Iga õigel kohal olev vastus annab 1 punkti.';
+const ordA = q => (q.ord || []).map(o => `${o.t || '…'}${o.y ? ' (' + o.y + ')' : ''}`).join(' → ');
+const isOrd = q => !!(q && q.ord && q.ord.length);
 /* suum: 4 eraldi väljalõiget valitud kohast (5. aste on kogu pilt) */
 const ZOOM_F = [.12, .22, .38, .62];
 function zoomLevels(url, zc) {
