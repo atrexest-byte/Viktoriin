@@ -27,6 +27,15 @@
   .sh{background:var(--gold);color:#2a1c00;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;cursor:pointer}
   .sh:disabled{opacity:.45;cursor:default}.gh{background:transparent;border:1px solid #3c5a4a;color:var(--ink);border-radius:12px;padding:10px;cursor:pointer}
   .nt{color:var(--mu);font-size:12px}
+  .row>div{min-width:0;max-width:100%}
+  .fab{display:none}
+  @media (max-width:820px){
+    body{padding:12px 12px 90px}
+    .tv{padding:12px;gap:8px;border-width:4px;aspect-ratio:auto}
+    .tvb{grid-template-columns:1fr;gap:8px}.tvb .q{font-size:18px}.tg span{font-size:12px}
+    .fab{display:flex;gap:8px;position:fixed;left:12px;right:12px;bottom:12px;z-index:5}
+    .fab .sh{flex:1}.fab .gh{background:#14291f}
+  }
   .how{margin-top:20px;max-width:1000px;color:var(--mu);font-size:14px}.how b{color:var(--ink)}
 </style></head><body>
 <h1>Eelvaade: hägune pildiküsimus, 5 astet</h1>
@@ -49,6 +58,7 @@
     <span class="nt">Mängijad saavad vastata kogu aeg. Teravamaks tegemine on alati sinu käes, iseenesest pilt ei muutu.</span>
   </div></div>
 </div>
+<div class="fab"><button class="sh" id="sharp2"></button><button class="gh" id="reset2">↺</button></div>
 <div class="how"><b>Miks seda ei saa petta:</b> telefoni ei saadeta kunagi teravat pilti. Redaktor teeb pildi üleslaadimisel valmis 5 eraldi faili: 1. aste on väike ja väga udune, iga järgmine on suurem ja selgem, 5. on terav. Telefon saab alati ainult selle astme faili, mille sina puldis lubanud oled. Nii ei ole telefonis midagi teravamat, mida arendustööriistade või pildi eraldi avamisega kätte saada. Selles eelvaates on samamoodi: iga aste on eraldi valmis tehtud pilt, mitte udu terava pildi peal.</div>
 <script>
 const W = 800, H = 600;
@@ -76,7 +86,7 @@ let lvl = 0;
 const dots = () => '🔍 ' + LV.map((_, i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('') + ` ${lvl + 1}/5`;
 function show() { for (const id of ['tvImg', 'phImg']) document.getElementById(id).src = files[lvl];
   tvSt.innerHTML = phSt.innerHTML = dots();
-  sharp.disabled = lvl >= 4; sharp.textContent = lvl >= 4 ? '✓ Pilt on terav' : `🔍 Teravamaks (${lvl + 2}/5)`; }
-sharp.onclick = () => { if (lvl < 4) { lvl++; show(); } }; reset.onclick = () => { lvl = 0; show(); };
+  for (const bt of [sharp, sharp2]) { bt.disabled = lvl >= 4; bt.textContent = lvl >= 4 ? '✓ Pilt on terav' : `🔍 Teravamaks (${lvl + 2}/5)`; } }
+sharp.onclick = sharp2.onclick = () => { if (lvl < 4) { lvl++; show(); } }; reset.onclick = reset2.onclick = () => { lvl = 0; show(); };
 show();
 </script></body></html>
