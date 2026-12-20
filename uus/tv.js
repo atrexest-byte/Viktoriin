@@ -369,7 +369,7 @@ async function startTV(root) {
       const bg = G.meta.th === 'oma' && G.meta.bgimg ? await getMedia(G.meta.bgimg, 'tv') : null;
       applyTheme(G.meta, document.documentElement, bg);
       document.title = G.meta.title || 'Mälumäng';
-      if (Z) (async () => { for (const q of Z.qs) { if (q.img) await getMedia(q.img, 'tv'); if ((q.pos === 'blur' || q.pos === 'tiles') && q.bl) for (const b of q.bl) await getMedia(b, 'tv'); } })();
+      if (Z) (async () => { for (const q of Z.qs) { if (q.img) await getMedia(q.img, 'tv'); if ((q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') && q.bl) for (const b of q.bl) await getMedia(b, 'tv'); } })();
       tick.rev = revShown(); tick.revReq = S().rev || 0; tick.bq = S().bq || 0;
       Object.keys(G.react || {}).forEach(k => seenRx[k] = 1);
     }

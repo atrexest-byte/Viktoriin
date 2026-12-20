@@ -149,12 +149,21 @@ function blurLevels(url) {
       return c.toDataURL('image/jpeg', .72); }));
   }; im.src = url; });
 }
+/* suum: 4 eraldi väljalõiget valitud kohast (5. aste on kogu pilt) */
+const ZOOM_F = [.12, .22, .38, .62];
+function zoomLevels(url, zc) {
+  return new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => {
+    const W = im.width, H = im.height, cx = (zc && zc[0] != null ? zc[0] : .5) * W, cy = (zc && zc[1] != null ? zc[1] : .5) * H, ow = Math.min(1280, W), oh = Math.round(ow * H / W);
+    ok(ZOOM_F.map(f => { const cw = W * f, ch = H * f, x0 = Math.max(0, Math.min(W - cw, cx - cw / 2)), y0 = Math.max(0, Math.min(H - ch, cy - ch / 2)), c = document.createElement('canvas'); c.width = ow; c.height = oh;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, x0, y0, cw, ch, 0, 0, ow, oh); return c.toDataURL('image/jpeg', .8); }));
+  }; im.src = url; });
+}
 /* näitab hägusa küsimuse pildi sellel astmel, mis olekus on (teler: tv, telefon: ph) */
 function blurSync(root, s, size) {
   root.querySelectorAll('img[data-blur]').forEach(async im => { const id = s.bm; if (!id || im.dataset.cur === id) return; im.dataset.cur = id;
     const u = await getMedia(id, size) || await getMedia(id, 'tv'); if (u && im.dataset.cur === id) { im.src = u; im.classList.toggle('sharp', (s.bl || 1) >= 5); } });
 }
-const blurDots = s => { const l = s.bl || 1; if (s.tn) return `🟩 ${(s.to || []).length}/${s.tn} ruutu lahti`; return '🔍 ' + [1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('') + ` ${l}/5`; };
+const blurDots = s => { const l = s.bl || 1; if (s.tn) return `🟩 ${(s.to || []).length}/${s.tn} ruutu lahti`; return (s.bz ? '🔎 ' : '🔍 ') + [1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('') + ` ${l}/5`; };
 /* ---------- ruudud: saatejuht avab puldist ise ----------
    Pult paneb pildi kokku nii, et ainult avatud ruudud on näha, ja saadab selle ühe failina.
    Teravat pilti telefon ei saa enne, kui kõik ruudud on lahti. */

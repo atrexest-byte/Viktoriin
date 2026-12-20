@@ -30,7 +30,7 @@ async function createGame(z, test = 0) {
   for (let i = 0; i < 5 && await DB.get(`games/${code}/meta`); i++) code = rid(4);
   const set = { time: z.time ?? 60, jok: z.jok ?? 1, pub: z.pub ?? 75, snd: z.snd !== false, host: z.host || '' };
   const qs = {};
-  z.qs.forEach((q, i) => { const bl = !q.img ? 0 : q.pos === 'blur' && q.bl && q.bl.length === 4 && (q.blm || 'blur') === 'blur' ? 1 : q.pos === 'tiles' && q.bl && q.blm === 'tiles' ? 3 : 0;
+  z.qs.forEach((q, i) => { const bl = !q.img ? 0 : q.pos === 'blur' && q.bl && q.bl.length === 4 && (q.blm || 'blur') === 'blur' ? 1 : q.pos === 'tiles' && q.bl && q.blm === 'tiles' ? 3 : q.pos === 'zoom' && q.bl && q.bl.length === 4 && q.blm === 'zoom' ? 2 : 0;
   qs[i] = { q: q.q || '', h: q.h || '', img: q.img && q.pos === 'q' && !bl ? q.img : '', xi: q.img && q.pos === 'expl' ? q.img : '', bl, yt: ytId(q.yt) ? 1 : 0 }; });
   const meta = { created: Date.now(), quiz: z.id, title: z.title || '', sub: z.sub || '', th: z.th || 'joul', ic: z.ic || 'kuusk', icimg: z.icimg || '', bgimg: z.bgimg || '', n: z.qs.length, set, test: test || 0 };
   await DB.set(`games/${code}`, { meta, qs, state: { phase: 'lobby', q: 0 } });
@@ -47,7 +47,7 @@ const Act = {
   goQ(i) {
     const yt = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].yt, t = Act.time();
     const z = Act.Z && Act.Z.qs[i], b = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].bl && z && z.bl;
-    return DB.set(Act.p('state'), { phase: 'question', q: i, at: now(), endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null, bl: b ? 1 : null, bm: b ? z.bl[0] : null, to: null, tn: b && Act.G.qs[i].bl === 3 ? z.tg[0] * z.tg[1] : null });
+    return DB.set(Act.p('state'), { phase: 'question', q: i, at: now(), endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null, bl: b ? 1 : null, bm: b ? z.bl[0] : null, to: null, tn: b && Act.G.qs[i].bl === 3 ? z.tg[0] * z.tg[1] : null, bz: b && Act.G.qs[i].bl === 2 ? 1 : null });
   },
   start() { return Act.goQ(0); },
   vid(s) { const v = Act.S().vid || { n: 0 }; return DB.update(Act.p('state'), { vid: { s, n: (v.n || 0) + 1 } }); },
@@ -57,13 +57,13 @@ const Act = {
   async lock() {
     const s = Act.S(); if (s.phase !== 'question') return;
     const q = Act.Z && Act.Z.qs[s.q] || {};
-    await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && (q.pos === 'expl' || q.pos === 'blur' || q.pos === 'tiles') ? q.img : '' });
-    return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now(), bl: s.bl || null, bm: s.bm || null, to: s.to || null, tn: s.tn || null });
+    await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && (q.pos === 'expl' || q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') ? q.img : '' });
+    return DB.set(Act.p('state'), { phase: 'grading', q: s.q, at: now(), bl: s.bl || null, bm: s.bm || null, to: s.to || null, tn: s.tn || null, bz: s.bz || null });
   },
   /* kogemata lukustamise vastu: vastused alles, küsimus avatakse uuesti täis ajaga */
   reopen() {
     const s = Act.S(); if (s.phase !== 'grading') return; const t = Act.time();
-    return Promise.all([DB.remove(Act.p('ans/' + s.q)), DB.set(Act.p('state'), { phase: 'question', q: s.q, at: now(), endsAt: t ? now() + t * 1000 + 600 : 0, bl: s.bl || null, bm: s.bm || null, to: s.to || null, tn: s.tn || null })]);
+    return Promise.all([DB.remove(Act.p('ans/' + s.q)), DB.set(Act.p('state'), { phase: 'question', q: s.q, at: now(), endsAt: t ? now() + t * 1000 + 600 : 0, bl: s.bl || null, bm: s.bm || null, to: s.to || null, tn: s.tn || null, bz: s.bz || null })]);
   },
   /* hägune pilt üks aste teravamaks; 5. aste on terav pilt */
   /* ruudud: pult paneb pildi kokku ja saadab; järjekord hoitakse, et hilinenud vastus vana pilti üle ei kirjutaks */
