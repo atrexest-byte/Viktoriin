@@ -126,7 +126,14 @@ const Bots = (() => {
     if (s.phase === 'question') {
       const jmax = Game.set(G).jok ?? 1;
       bots.forEach(([id]) => {
-        const k = s.q + ':' + id; if (!plan[k]) plan[k] = t + rnd(2500, s.endsAt ? 14000 : 9000);
+        const k = s.q + ':' + id;
+        if (s.bl) { /* hägune pilt: iga testmängija tunneb pildi ära alles mingil astmel (harva 1. astmel) */
+          if (!plan['L' + k]) { const r = Math.random(); plan['L' + k] = r < .1 ? 1 : r < .3 ? 2 : r < .55 ? 3 : r < .8 ? 4 : 5; }
+          const near = s.endsAt && s.hold == null && s.endsAt - now() < 7000;
+          if (!plan[k] && (s.bl >= plan['L' + k] || near)) plan[k] = t + rnd(1200, 4500);
+          if (!plan[k]) return;
+        }
+        if (!plan[k]) plan[k] = t + rnd(2500, s.endsAt ? 14000 : 9000);
         if (t > plan[k] && Game.ans(G, s.q, id) == null && (!s.endsAt || s.hold != null || now() < s.endsAt)) {
           if (jmax && Game.jokUsed(G, id) < jmax && Math.random() < .14) DB.set(p(`jokers/${id}/${s.q}`), true);
           DB.set(p(`answers/${s.q}/${id}`), answerFor(Z, s.q)); if (s.bl) DB.set(p(`alv/${s.q}/${id}`), s.bl); plan[k] = Infinity;

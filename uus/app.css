@@ -948,3 +948,32 @@ img[data-mid]:not([src]){visibility:hidden}
 .blurc button{min-height:58px;font-size:18px;background:var(--gold);color:#2a1c00;border:0;border-radius:12px;font-weight:800;width:100%}
 .blurc button:disabled{opacity:.5}
 .ga .ps i.wide{flex:3}
+/* hägune pilt teleris: suur parem veerg */
+.qbl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:2.5cqw}
+.qbl-l{display:flex;flex-direction:column;justify-content:space-between;gap:1.2em;min-height:0;min-width:0}
+.qbl-l .mq{flex:1;display:flex;flex-direction:column;justify-content:center}
+.qbl .mq.qs1{font-size:2.4em}.qbl .mq.qs2{font-size:2.05em}.qbl .mq.qs3{font-size:1.75em}.qbl .mq.qs4{font-size:1.5em}
+.qbl .blurw{min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
+.qbl .blurw img{width:100%;height:100%;object-fit:contain;background:transparent;border-radius:1.2cqw}
+.qbl .bdots{font-size:1.1em}
+.qbl .pst{display:flex;flex-wrap:wrap;gap:.5em}
+.qbl .pst span{font-size:1em}
+.qbl .miniqr,.qbl .miniqr .qrb{flex:none}.qbl .trow.end{gap:1.2em}
+/* hägune pilt: pilt võimalikult suur, tekst väiksem (teler ja telefon) */
+.qbl{grid-template-columns:minmax(0,.62fr) minmax(0,2fr);gap:2cqw}
+.qbl .mq.qs1{font-size:1.55em}.qbl .mq.qs2{font-size:1.35em}.qbl .mq.qs3{font-size:1.2em}.qbl .mq.qs4{font-size:1.05em}
+.qbl .mq .hint{font-size:.75em}
+.qbl .pst span{font-size:.85em;padding:.25em .7em}
+.qbl .acnt{font-size:.85em}
+.qbl .tact{font-size:.9em}
+.phone .pq.pqbl{font-size:15px;line-height:1.35;margin-bottom:4px}
+.phone .blurw{margin:0 -8px}
+.phone .blurw .pimg{max-height:68vh;width:100%;border-radius:10px}
+.qbl{margin-top:0}
+.tvfull .in2:has(> .qbl){gap:0}
+.qbl-l>.trow:first-child{flex-wrap:wrap;gap:.6em}
+.qbl-l .ttimer{font-size:.95em}
+.qbl .trow.end{flex-wrap:wrap;align-items:center;gap:.8em}
+.qbl .acnt{white-space:nowrap}
+.qbl .miniqr span{display:none}
+.qbl .bdots{left:50%;transform:translateX(-50%);bottom:1em}

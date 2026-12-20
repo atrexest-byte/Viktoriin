@@ -68,7 +68,12 @@ async function startTV(root) {
       <div class="pn"><h3>Mängijad: <span data-slot="pcount"></span></h3><div class="chips" data-slot="plist"></div><div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap"><span class="muted" data-slot="lobinfo"></span><button class="tact tbk" id="startb">Alusta mängu →</button></div></div></div>
       <div data-slot="hall"></div>`,
     question: () => { const q = S().q, x = fullQ(q), img = G.qs[q] && G.qs[q].img, bl = G.qs[q] && G.qs[q].bl; const H = x.h ? `<span class="hint"><b>Vihje:</b> ${esc(x.h)}</span>` : '';
-      return `<div class="trow">${tag(q)}<span data-slot="badge"></span>${S().endsAt ? '<div class="ttimer" data-timer></div>' : '<span class="muted" style="font-size:1.1em">Ilma ajata</span>'}</div>
+      const top = `<div class="trow">${tag(q)}<span data-slot="badge"></span>${S().endsAt ? '<div class="ttimer" data-timer></div>' : '<span class="muted" style="font-size:1.1em">Ilma ajata</span>'}</div>`,
+        foot = `<div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
+      <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div>`;
+      /* hägune pilt: pilt võtab parempoolse veeru kogu kõrguse, tekst ja mängijad on vasakul */
+      if (bl) return `<div class="qbl"><div class="qbl-l">${top}<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div style="display:grid;gap:.8em">${foot}</div></div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>`;
+      return `${top}
       ${bl ? `<div class="qimg qblur"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>` : img ? `<div class="qimg"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : `<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div>`}
       <div style="display:grid;gap:.8em"><div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div></div>`; },
