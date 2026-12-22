@@ -161,7 +161,7 @@ async function startPult(root) {
     unsub = DB.on('games/' + c, async v => {
       const first = G === undefined; G = v; Act.G = v;
       if (first && G && G.meta) { Z = await Lib.gameQuiz(c, G.meta.quiz); Act.Z = Z; }
-      render();
+      render(); if (G && G.meta) Act.ordLate();
     });
   }
   DB.on(`${LIB}/live`, v => follow(v && v.code));
@@ -171,7 +171,7 @@ async function startPult(root) {
   let pLock = '';
   setInterval(() => {
     if (!G || !G.meta || !code) return; const s = S();
-    if (s.phase === 'question' && s.endsAt && s.hold == null && (!s.vid || s.vid.s === 'done') && now() > s.endsAt + 1500 && pLock !== code + ':' + s.q + ':' + (s.at || 0)) { pLock = code + ':' + s.q + ':' + (s.at || 0); Act.lock(); }
+    if (s.phase === 'question' && s.endsAt && s.hold == null && (!s.vid || s.vid.s === 'done') && now() > s.endsAt + 2000 && pLock !== code + ':' + s.q + ':' + (s.at || 0)) { pLock = code + ':' + s.q + ':' + (s.at || 0); Act.lock(); }
     if (G.meta.test && Z && (s.phase === 'lobby' || s.phase === 'question' || s.phase === 'vote')) Bots.step(G, Z, code);
   }, 1000);
   keepAwake();

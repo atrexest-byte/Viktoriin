@@ -144,14 +144,17 @@ async function startTV(root) {
   function cards() {
     const box = tin.querySelector('[data-cards]'); if (!box) return;
     const q = S().q, ps = Game.players(G), po = pultOn();
-    if (box._n !== ps.length || box._po !== po) {
-      box._n = ps.length; box._po = po;
+    const as = po ? '' : ps.map(([id]) => Game.ans(G, q, id) != null ? 1 : 0).join('');
+    if (box._n !== ps.length || box._po !== po || box._as !== as) {
+      box._n = ps.length; box._po = po; box._as = as;
       box.innerHTML = ps.map(([id, x], i) => { const a = Game.ans(G, q, id), j = Game.jok(G, id, q);
         return `<div class="acard" data-card="${esc(id)}" style="animation-delay:${(.15 + i * .05).toFixed(2)}s">${avImg(x)}<div><span class="nm">${esc(x.name)}${j ? '<span class="jk2">🎄 joker</span>' : ''}</span><div class="an${a == null ? ' none' : ''}">${a == null ? 'vastus puudub' : esc(a)}</div></div><span data-sl></span>${po ? '' : `<div class="bk">${(Game.isBlur(G, q) ? [...new Set([0, a == null ? 0 : Game.blurPts(G, q, id)])] : G.qs[q].ot ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]).map(v => `<button data-bk="${esc(id)}" data-v="${v}" aria-label="${v} punkti">${v}</button>`).join('')}</div>`}</div>`; }).join('');
       box.querySelectorAll('[data-sl]').forEach(s => s._m = undefined);
     }
     box.querySelectorAll('[data-card]').forEach(c => {
-      const id = c.dataset.card, m = Game.mark(G, q, id), sl = c.querySelector('[data-sl]'); if (sl._m === m) return;
+      const id = c.dataset.card, m = Game.mark(G, q, id), sl = c.querySelector('[data-sl]'), a = Game.ans(G, q, id), an = c.querySelector('.an');
+      const at = a == null ? 'vastus puudub' : a; if (an && an.textContent !== at) { an.textContent = at; an.classList.toggle('none', a == null); } /* viimasel hetkel saabunud vastus */
+      if (sl._m === m) return;
       const fresh = sl._m !== undefined; sl._m = m; const j = Game.jok(G, id, q);
       sl.innerHTML = m == null ? '<span class="slot"></span>' : `<span class="slot v ${m ? '' : 'z'}">${j && m ? `${m * 2}<small>×2</small>` : m}</span>`;
       c.classList.toggle('got', (m || 0) > 0);
@@ -350,7 +353,7 @@ async function startTV(root) {
     if (s.phase === 'question' && left != null && left !== prevLeft) { if (prevLeft != null && left > 0 && left <= 10 && s.hold == null) snd(left <= 3 ? 'tickhi' : 'tick'); prevLeft = left; }
     if (s.phase === 'question' && !locking && (!s.vid || s.vid.s === 'done')) {
       /* vastamine lõpeb ainult siis, kui aeg saab otsa või saatejuht vajutab „Lõpeta vastamine“ */
-      if (s.endsAt && s.hold == null && now() > s.endsAt + 400) { locking = true; Act.lock(); }
+      if (s.endsAt && s.hold == null && now() > s.endsAt + 900) { locking = true; Act.lock(); }
     }
     if (s.phase === 'reveal') { const r = revShown(); if (r !== tick.rev) { if (tick.rev != null && r > tick.rev && r >= Game.players(G).length) burst(); tick.rev = r; patch(); } }
     if ((s.rev || 0) !== tick.revReq) { if (tick.revReq != null && (s.rev || 0) > tick.revReq && s.phase === 'reveal') snd((s.rev || 0) >= Game.players(G).length ? 'winner' : 'place'); tick.revReq = s.rev || 0; }
@@ -374,6 +377,6 @@ async function startTV(root) {
       tick.rev = revShown(); tick.revReq = S().rev || 0; tick.bq = S().bq || 0;
       Object.keys(G.react || {}).forEach(k => seenRx[k] = 1);
     }
-    render();
+    render(); if (G && G.meta) Act.ordLate();
   });
 }

@@ -63,14 +63,22 @@ const Act = {
   vidDone() { const s = Act.S(); if (!s.vid || s.vid.s === 'done') return; const t = Act.time(); return Act.sameQ(s, c => ({ ...c, vid: { s: 'done', n: (s.vid.n || 0) + 1 }, endsAt: t ? now() + t * 1000 + 600 : 0 })); },
   hold() { const s = Act.S(); if (s.phase !== 'question' || !s.endsAt) return; if (s.hold != null) return DB.update(Act.p('state'), { endsAt: now() + s.hold, hold: null }); return DB.update(Act.p('state'), { hold: Math.max(0, s.endsAt - now()) }); },
   add30() { const s = Act.S(); if (s.phase !== 'question' || !s.endsAt) return; if (s.hold != null) return DB.update(Act.p('state'), { hold: s.hold + 30000 }); return DB.update(Act.p('state'), { endsAt: Math.max(now(), s.endsAt) + 30000 }); },
+  ordMarks(i) {
+    const q = Act.Z && Act.Z.qs[i], ot = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].ot, m = {}; if (!isOrd(q) || !ot) return m;
+    const right = ot.map(t => q.ord.findIndex(o => (o.t || '') === t));
+    Object.entries((Act.G.aord && Act.G.aord[i]) || {}).forEach(([id, v]) => { const pick = String(v).split(',').map(Number); m[id] = pick.filter((sh, pos) => right[sh] === pos).length; });
+    return m;
+  },
+  /* aja lõppedes teele läinud järjestus võib jõuda kohale pärast lukustamist: ka see saab punktid ise */
+  ordLate() {
+    const s = Act.S(); if (s.phase !== 'grading') return; const m = Act.ordMarks(s.q), o = {};
+    for (const id in m) if (Game.mark(Act.G, s.q, id) == null && Act.G.players && Act.G.players[id]) o[id] = m[id];
+    if (Object.keys(o).length) return DB.update(Act.p('marks/' + s.q), o);
+  },
   async lock() {
     const s = Act.S(); if (s.phase !== 'question') return;
     const q = Act.Z && Act.Z.qs[s.q] || {}; let om = null;
-    if (isOrd(q) && Act.G.qs[s.q] && Act.G.qs[s.q].ot) { /* järjestamine: punktid arvutatakse ise, saatejuht saab muuta */
-      const ot = Act.G.qs[s.q].ot, right = ot.map(t => q.ord.findIndex(o => (o.t || '') === t)), m = {};
-      Object.entries((Act.G.aord && Act.G.aord[s.q]) || {}).forEach(([id, v]) => { const pick = String(v).split(',').map(Number); m[id] = pick.filter((sh, pos) => right[sh] === pos).length; });
-      if (Object.keys(m).length) om = m;
-    }
+    const m = Act.ordMarks(s.q); if (Object.keys(m).length) om = m; /* järjestamine: punktid arvutatakse ise, saatejuht saab muuta */
     await DB.set(Act.p('ans/' + s.q), { a: q.a || '', e: q.e || '', img: q.img && (q.pos === 'expl' || q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') ? q.img : '' });
     const did = await Act.sameQ(s, c => ({ phase: 'grading', q: c.q, at: now(), bl: c.bl || null, bm: c.bm || null, to: c.to || null, tn: c.tn || null, bz: c.bz || null }));
     if (did && om) await DB.update(Act.p('marks/' + s.q), om);

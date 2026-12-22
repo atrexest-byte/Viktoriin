@@ -18,7 +18,22 @@ async function startPlayer(root, code) {
   const brand = (h, sub) => `<div class="brand"><span class="logo">${iconHTML(G && G.meta)}</span><div><h1>${esc(h)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`;
   const jmax = () => Game.set(G).jok ?? 1;
   const secret = q => q >= Game.hide(G) && Game.hide(G) < N();
-  const dkey = () => 'mm-d-' + code + '-' + S().q;
+  /* pooleli vastus: hoitakse telefonis, kuni see on saadetud (kordusmängul on oma võti, et vana tekst kaasa ei tuleks) */
+  const dkey = () => 'mm-d-' + code + '-' + ((G && G.meta && G.meta.run) || 0) + '-' + S().q;
+  let dmem = {}, autoQ = '';
+  const dGet = () => LS.get(dkey()) || dmem[dkey()] || '', dSet = v => { dmem = { [dkey()]: v }; LS.set(dkey(), v); }, dDel = () => { dmem = {}; LS.del(dkey()); };
+  /* aeg sai otsa või saatejuht lukustas: kirjas olev vastus läheb ise teele täpselt sellisena, nagu see on.
+     Varem saadetud vastust pooleli muudatus üle ei kirjuta. */
+  function flush() {
+    if (!G || !G.meta || !me()) return; const s = S();
+    if (!(late() && (!s.vid || s.vid.s === 'done') || s.phase === 'grading')) return;
+    if (Game.ans(G, s.q, pid) != null) return;
+    const v = dGet().trim().slice(0, 160); if (!v) return;
+    const ot = (G.qs && G.qs[s.q] || {}).ot; dDel(); draft = ''; autoQ = dkey();
+    if (ot) { const pick = v.split(',').map(Number).filter(k => ot[k] != null); if (!pick.length) return; DB.set(p(`aord/${s.q}/${pid}`), pick.join(',')); DB.set(p(`answers/${s.q}/${pid}`), pick.map(k => ot[k]).join(' → ')); }
+    else { if (s.bl) DB.set(p(`alv/${s.q}/${pid}`), s.bl); DB.set(p(`answers/${s.q}/${pid}`), v); }
+    if (Game.mark(G, s.q, pid) != null) DB.remove(p(`marks/${s.q}/${pid}`));
+  }
   const sig = () => weak ? '<span class="sig"><span class="bars"><i style="height:4px"></i><i style="height:7px"></i><i class="off" style="height:10px"></i><i class="off" style="height:12px"></i></span>Nõrk levi</span>' : '';
   const rxbar = () => `<div class="panel" style="display:grid;gap:10px;padding:12px"><b style="font-size:14px">Saada reaktsioon telerisse</b><div class="rxbar">${RX.map(([e, n], i) => `<button class="rxb${cool ? ' cool' : ''}" data-rx="${i}" aria-label="${n}">${e}</button>`).join('')}</div></div>`;
   function markOn() { DB.set(p(`players/${pid}/on`), true); DB.onDisc(p(`players/${pid}/on`), false); }
@@ -36,7 +51,7 @@ async function startPlayer(root, code) {
     mystats: () => { const r = Game.table(G), m = r.find(x => x.id === pid); if (!m) return ''; return secret(Game.lastScored(G)) && !['reveal', 'credits'].includes(S().phase) ? '<div><b>?</b>punkti kokku</div><div><b>?.</b>koht</div>' : `<div><b>${m.s}</b>punkti kokku</div><div><b>${m.pl}.</b>koht ${r.length}-st</div>`; },
     gradeinfo: () => { const q = S().q, m = Game.mark(G, q, pid), a = Game.ans(G, q, pid), j = Game.jok(G, pid, q), A = (G.ans && G.ans[q]) || {};
       if (m == null && a == null) return `<p class="big">Seekord vastust ei olnud</p><p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(A.a || '')}</b></p><p class="muted small">Järgmine küsimus tuleb siia ise.</p>`;
-      if (m == null) return `<p class="big">Saatejuht hindab vastuseid…</p><p class="muted">Sinu vastus:</p><div class="mine">${a ? esc(a) : '<span class="muted">vastus puudub</span>'}</div>${j ? '<p class="jinfo">🎄 Joker on sellel küsimusel: punktid ×2</p>' : ''}<p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(A.a || '')}</b></p>`;
+      if (m == null) return `<p class="big">Saatejuht hindab vastuseid…</p><p class="muted">${autoQ === dkey() ? 'Vastamine lõppes. Teele läks see, mis sul kirjas oli:' : 'Sinu vastus:'}</p><div class="mine">${a ? esc(a) : '<span class="muted">vastus puudub</span>'}</div>${j ? '<p class="jinfo">🎄 Joker on sellel küsimusel: punktid ×2</p>' : ''}<p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(A.a || '')}</b></p>`;
       const v = m * (j ? 2 : 1);
       return `<p class="muted">Sellest küsimusest said</p><p class="gainv ${v ? '' : 'z'}">+${v}</p>${j ? '<p class="jinfo">🎄 Joker: punktid ×2</p>' : ''}<p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(A.a || '')}</b></p>`; },
     expl: () => { const A = (G.ans && G.ans[S().q]) || {}; if (!A.e && !A.img) return ''; return `<div class="pex"><b>💬 Selgitus</b>${A.img ? `<img data-mid="${esc(A.img)}" alt="">` : ''}${A.e ? `<span>${esc(A.e)}</span>` : ''}</div>`; },
@@ -77,8 +92,8 @@ async function startPlayer(root, code) {
       const head = `<div class="ptop">${tag(q)}<span data-slot="sig"></span>${S().endsAt ? '<span class="ptime" data-timer></span>' : ''}</div><p class="pq${(x.q || '').length > 230 ? ' long' : ''}${x.bl ? ' pqbl' : ''}">${esc(x.q)}</p>${x.img ? `<img class="pimg" data-mid="${esc(x.img)}" alt="Küsimuse pilt">` : ''}${x.bl ? '<div class="blurw"><img class="pimg" data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div>' : ''}${x.h ? `<p class="phint"><b>Vihje:</b> ${esc(x.h)}</p>` : ''}${vid ? '<div class="netb ok" style="background:rgba(91,214,160,.15);color:var(--acc2);border:1px solid rgba(91,214,160,.5)"><span>🎬</span><span>Vaata telerit, video mängib<small style="color:var(--muted)">Vastata saad juba praegu</small></span></div>' : ''}<div data-slot="joker"></div>`;
       if (stt === 'done') return head + `<div class="panel center"><p class="big">Vastus saadetud ✓</p><div class="mine">${esc(a)}</div><button class="btn ghost" id="editb">Muuda vastust</button><p class="muted">${S().endsAt ? 'Vastust saab muuta, kuni aeg on läbi.' : 'Vastust saab muuta, kuni saatejuht vastused lukustab.'}</p></div>`;
       if (stt === 'late') return head + `<div class="panel center"><p class="big">Aeg sai otsa</p><p class="muted">Seekord jäi vastus andmata.</p></div>`;
-      if (x.ot) { opick = []; return head + `<p class="phint ordinfo">🔢 ${ORD_INFO}</p><div class="panel ordp" id="ordp">${ordHTML()}</div>`; }
-      return head + `<form class="panel" id="af"><label for="ans">Sinu vastus</label><textarea id="ans" maxlength="160" rows="3" placeholder="Kirjuta vastus siia" autocomplete="off">${esc(a || draft || LS.get(dkey()) || '')}</textarea><button class="btn" type="submit">Saada vastus</button>${weak ? '<p class="muted small">⚠ Levi on nõrk: saada vastus pigem varem, see võib kohale jõuda paar sekundit hiljem.</p>' : ''}</form>`; },
+      if (x.ot) { opick = a == null ? dGet().split(',').filter(k => k !== '').map(Number).filter(k => x.ot[k] != null) : []; return head + `<p class="phint ordinfo">🔢 ${ORD_INFO}</p><div class="panel ordp" id="ordp">${ordHTML()}</div>`; }
+      return head + `<form class="panel" id="af"><label for="ans">Sinu vastus</label><textarea id="ans" maxlength="160" rows="3" placeholder="Kirjuta vastus siia" autocomplete="off">${esc(a || draft || dGet())}</textarea><button class="btn" type="submit">Saada vastus</button>${weak ? '<p class="muted small">⚠ Levi on nõrk: saada vastus pigem varem, see võib kohale jõuda paar sekundit hiljem.</p>' : ''}</form>`; },
     grading: () => { const q = S().q; return `<div class="ptop">${tag(q)}<span data-slot="sig"></span></div><div class="panel center" data-slot="gradeinfo"></div><div data-slot="expl"></div>${Game.mark(G, q, pid) != null ? `<div class="stat" data-slot="mystats"></div>${secret(q) ? '<p class="muted center" style="display:block">🤫 Seis on salajane. Kõik selgub lõpus.</p>' : ''}${rxbar()}` : ''}`; },
     pause: () => { const pz = S().pause; return `<span data-slot="sig"></span><div class="center" style="margin-top:10px"><span style="font-size:52px;line-height:1">${esc(pz.ic || '⏸')}</span><b class="big">${esc(pz.ti || 'Paus')}</b><span class="muted" data-slot="pzinfo"></span></div>
       ${S().phase !== 'lobby' ? `<div class="panel center"><span class="muted">Sinu seis praegu</span><div class="stat" data-slot="mystats"></div><span data-slot="jokline"></span></div>` : ''}${rxbar()}<p class="muted center small" style="display:block">Telefoni võid vahepeal käest panna.<br>Kui mäng jätkub, tuleb küsimus siia ise.</p>`; },
@@ -106,10 +121,10 @@ async function startPlayer(root, code) {
   }
   function render() {
     if (G === undefined) return;
-    msgCheck();
+    msgCheck(); flush();
     const k = pKey();
-    if (S().q !== lastQ) { lastQ = S().q; editing = false; draft = ''; }
-    if (k !== key) { const ta = $('#ans'); if (ta && key.startsWith('question:' + S().q + ':open')) draft = ta.value; const nm = $('#nm'); if (nm) nameDraft = nm.value; key = k; const v = k.split(':')[0]; app.innerHTML = (PV[v] || PV.lobby)(k); bind(); }
+    const same = dkey() === lastQ; if (!same) { lastQ = dkey(); editing = false; draft = ''; }
+    if (k !== key) { const ta = $('#ans'); if (ta && same && key.startsWith('question:' + S().q + ':open')) draft = ta.value; const nm = $('#nm'); if (nm) nameDraft = nm.value; key = k; const v = k.split(':')[0]; app.innerHTML = (PV[v] || PV.lobby)(k); bind(); }
     patch();
   }
   function patch() {
@@ -130,10 +145,10 @@ async function startPlayer(root, code) {
     const cy = $('#claimy'); if (cy) cy.onclick = () => { pid = claim.id; SS.set(pidKey, pid); claim = null; key = ''; markOn(); preload(); render(); };
     const cn = $('#claimn'); if (cn) cn.onclick = () => { nameErr = `Nimi „${claim.p.name}“ on juba võetud. Lisa nimele täht, näiteks „${claim.p.name} K“.`; claim = null; key = ''; render(); };
     const sf = $('#self'); if (sf) sf.onchange = async () => { const fl = sf.files && sf.files[0]; if (!fl) return; try { const r = await resizeFile(fl, 160, true, .8); pick.self = r.url; $('#avbig').src = r.url; $('#avlab').textContent = 'Sinu selfie'; app.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-pressed', 'false')); } catch (e) { say('Pilti ei saanud lugeda. Proovi uuesti.'); } };
-    const ta = $('#ans'); if (ta) ta.oninput = () => LS.set(dkey(), ta.value);
+    const ta = $('#ans'); if (ta) ta.oninput = () => dSet(ta.value);
     const af = $('#af');
     if (af) af.onsubmit = e => { e.preventDefault(); const s = S(); if (s.phase !== 'question' || late()) return; const v = $('#ans').value.trim().slice(0, 160); if (!v) return;
-      editing = false; draft = ''; LS.del(dkey()); const tx = $('#ans'); if (tx) tx.value = ''; const b = af.querySelector('button'); b.disabled = true; let sent = false;
+      editing = false; draft = ''; autoQ = ''; dDel(); const tx = $('#ans'); if (tx) tx.value = ''; const b = af.querySelector('button'); b.disabled = true; let sent = false;
       const old = Game.ans(G, s.q, pid), same = old != null && sameKey(old) === sameKey(v);
       DB.set(p(`answers/${s.q}/${pid}`), v).then(() => { sent = true; });
       if (s.bl && !(same && G.alv && G.alv[s.q] && G.alv[s.q][pid])) DB.set(p(`alv/${s.q}/${pid}`), s.bl); /* sama vastus uuesti: varasem aste jääb alles */
@@ -152,10 +167,10 @@ async function startPlayer(root, code) {
       <div class="ordbt"><button type="button" class="btn ghost" id="ordreset" ${opick.length ? '' : 'disabled'}>Alusta uuesti</button><button type="button" class="btn" id="ordsend" ${opick.length < ot.length ? 'disabled' : ''}>Saada järjekord</button></div>`; }
   app.addEventListener('click', e => {
     const ob = e.target.closest('[data-ok]'), op = $('#ordp');
-    if (ob && op) { const k = +ob.dataset.ok, ot = (G.qs[S().q] || {}).ot || [], i = opick.indexOf(k); if (i >= 0) opick.splice(i, 1); else opick.push(k); op.innerHTML = ordHTML(); if (navigator.vibrate) navigator.vibrate(8); return; }
-    if (e.target.closest('#ordreset') && op) { opick = []; op.innerHTML = ordHTML(); return; }
+    if (ob && op) { const k = +ob.dataset.ok, ot = (G.qs[S().q] || {}).ot || [], i = opick.indexOf(k); if (i >= 0) opick.splice(i, 1); else opick.push(k); dSet(opick.join(',')); op.innerHTML = ordHTML(); if (navigator.vibrate) navigator.vibrate(8); return; }
+    if (e.target.closest('#ordreset') && op) { opick = []; dDel(); op.innerHTML = ordHTML(); return; }
     if (e.target.closest('#ordsend') && op) { const s = S(), ot = (G.qs[s.q] || {}).ot || []; if (s.phase !== 'question' || late() || opick.length < ot.length) return;
-      editing = false; DB.set(p(`aord/${s.q}/${pid}`), opick.join(',')); DB.set(p(`answers/${s.q}/${pid}`), opick.map(k => ot[k]).join(' → ')); setTimeout(render, 60); return; }
+      editing = false; autoQ = ''; dDel(); DB.set(p(`aord/${s.q}/${pid}`), opick.join(',')); DB.set(p(`answers/${s.q}/${pid}`), opick.map(k => ot[k]).join(' → ')); setTimeout(render, 60); return; }
     const av = e.target.closest('[data-av]');
     if (av) { pick = { k: av.dataset.av, self: '' }; app.querySelectorAll('[data-av]').forEach(x => x.setAttribute('aria-pressed', x === av)); const a = AVS.find(x => x.k === pick.k); $('#avbig').src = a.url; $('#avlab').textContent = a.n + ' · ' + a.s; return; }
     if (e.target.closest('#jokb')) { const s = S(); if (s.phase !== 'question' || late()) return;
@@ -182,14 +197,14 @@ async function startPlayer(root, code) {
   }
 
   /* ---------- taimer, levi ---------- */
-  let lastQ = -1;
+  let lastQ = ''; /* küsimus koos ringi numbriga */
   function tick() {
     if (!G || !G.meta) return;
     const s = S();
-    if (s.q !== lastQ) { lastQ = s.q; editing = false; draft = ''; }
+    if (dkey() !== lastQ) { lastQ = dkey(); editing = false; draft = ''; }
     app.querySelectorAll('[data-timer]').forEach(el => { const left = s.hold != null ? Math.ceil(s.hold / 1000) : Math.max(0, Math.ceil((s.endsAt - now()) / 1000)); el.textContent = left; el.classList.toggle('low', left <= 10 && s.hold == null); el.classList.toggle('held', s.hold != null); });
   }
-  setInterval(() => { if (!G) return; if (pKey() !== key) render(); else { tick(); if (S().phase === 'reveal' || S().pause) patch(); } }, 300);
+  setInterval(() => { if (!G) return; flush(); if (pKey() !== key) render(); else { tick(); if (S().phase === 'reveal' || S().pause) patch(); } }, 300);
   setInterval(async () => { if (!G || !me()) return; const t0 = Date.now(); let done = false; setTimeout(() => { if (!done && !weak) { weak = true; patch(); } }, 1500);
     try { await DB.set(p('lat/' + pid), t0); } catch (e) {} done = true; const w = Date.now() - t0 > 1500; if (w !== weak) { weak = w; patch(); } }, 5000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && G) { tick(); render(); } });
