@@ -1008,3 +1008,5 @@ img[data-mid]:not([src]){visibility:hidden}
 .ordbt{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
 /* reastamine koos pildiga: tekst ja asjad vasakul, pilt paremal */
 .tvfull .qimgo .qimgl{display:grid;gap:.7em;align-content:center;min-width:0}.tvfull .qimgo .ordtv{grid-template-columns:1fr;font-size:1.12em;gap:.4em}.tvfull .qimgo .ordtv span{padding:.35em .7em}
+/* „Teravamaks“ teleris */
+.qbl #sharpb{width:100%;justify-content:center;font-size:1.05em;padding:.6em .8em}

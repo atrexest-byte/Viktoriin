@@ -44,6 +44,7 @@ async function startTV(root) {
 
   const N = () => Game.N(G), S = () => Game.S(G), set = () => Game.set(G), HIDE = () => Game.hide(G);
   const joinURL = () => location.origin + location.pathname + '?g=' + code + (DEMO ? '&demo' : '');
+  let sharpT = 0;
   const pultOn = () => G && G.pult && now() - G.pult < 15000;
   const snd = k => { if (set().snd !== false) SFX.play(k); };
   const tag = q => `<span class="tg">Küsimus <b>${q + 1}</b> / ${N()}</span>`;
@@ -72,7 +73,7 @@ async function startTV(root) {
         foot = `<div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div>`;
       /* hägune pilt: pilt võtab parempoolse veeru kogu kõrguse, tekst ja mängijad on vasakul */
-      if (bl) return `<div class="qbl"><div class="qbl-l">${top}<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div style="display:grid;gap:.8em">${foot}</div></div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>`;
+      if (bl) return `<div class="qbl"><div class="qbl-l">${top}<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div style="display:grid;gap:.8em">${bl === 3 ? foot : foot.replace('<div class="trow end">', '<div class="tbk"><button class="tact gold" id="sharpb"></button></div><div class="trow end">').replace('tact gold" id="lockb"', 'tact ghost" id="lockb"')}</div></div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>`;
       const ot = G.qs[q] && G.qs[q].ot, ordl = ot ? `<div class="ordtv">${ot.map((t, k) => `<span><b>${'ABCD'[k]}</b>${esc(t)}</span>`).join('')}</div><p class="ordinfo">🔢 ${ORD_INFO}</p>` : '', mq = `<div class="mq ${qsize(x.q)}${ot ? ' qord' : ''}">${esc(x.q)}${H}</div>`;
       return `${top}
       ${img ? `<div class="qimg${ot ? ' qimgo' : ''}">${ot ? `<div class="qimgl">${mq}${ordl}</div>` : mq}<img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : mq + ordl}
@@ -166,6 +167,7 @@ async function startTV(root) {
     const s = S(), n = Game.players(G).length;
     const rb = $('#revb'); if (rb) { const r = s.rev || 0, rows = Game.table(G), busy = revShown() < r; rb.disabled = busy; rb.textContent = r < n ? (r === n - 1 ? 'Ava võitja 🏆' : `Ava ${rows[n - 1 - r].pl}. koht 🥁`) : 'Lõputiitrid 🎬'; }
     const vb = $('#vnext'); if (vb) { const top = Act.voteTop(), b = s.bq || 0; vb.textContent = b >= top.length ? 'Edasi lõpptulemuste juurde →' : `Ava ${top.length - b}. koht`; }
+    const sb = $('#sharpb'); if (sb) { const l = s.bl || 1, t = l >= 5 ? (s.bz ? '✓ Kogu pilt on näha' : '✓ Pilt on terav') : s.bz ? `🔎 Suumi välja (${l + 1}/5)` : `🔍 Teravamaks (${l + 1}/5)`; if (sb.textContent !== t) sb.textContent = t; sb.disabled = l >= 5; }
     const pb = $('#vpb'); if (pb && s.vid) pb.textContent = s.vid.s === 'pause' ? '▶ Jätka' : '⏸ Peata';
     tv.classList.toggle('pultmode', !!pultOn());
   }
@@ -314,6 +316,7 @@ async function startTV(root) {
     on('fsb', toggleFS);
     on('edb', () => go(''));
     on('startb', () => { SFX.unlock(); Act.start(); });
+    on('sharpb', () => { if (Date.now() - sharpT < 350) return; sharpT = Date.now(); Act.sharpen(); }); /* varuks, kui pulti pole */
     on('lockb', () => { if (locking || Act.justStarted()) return; locking = true; Act.lock(); });
     on('reopenb', () => { if (confirm('Avad selle küsimuse vastamise uuesti? Antud vastused jäävad alles ja aeg algab otsast.')) Act.reopen(); });
     on('ttoolsb', () => { const t = document.createElement('div'); t.className = 'tvmodal'; t.innerHTML = `<div class="hd2"><h3>Aeg</h3><div class="rbt"><button id="m_hold">${S().hold != null ? '▶ Aeg jookseb edasi' : '⏸ Aeg seisma'}</button><button id="m_add">+30 sekundit</button><button id="m_x">Sulge</button></div></div>`; tv.appendChild(t); t.onclick = e => { if (e.target.id === 'm_hold') Act.hold(); if (e.target.id === 'm_add') Act.add30(); if (e.target.closest('button') || e.target === t) t.remove(); }; });

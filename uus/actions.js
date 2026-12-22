@@ -99,7 +99,7 @@ const Act = {
     return DB.update(Act.p('state'), { to: open.slice(), bm, bl: tileLevel(open.length, N) });
   },
   sharpen() { const s = Act.S(), z = Act.Z && Act.Z.qs[s.q]; if (s.phase !== 'question' || !z || !z.bl || z.pos === 'tiles') return; const n = Math.min(5, (s.bl || 1) + 1);
-    if (n === (s.bl || 1)) return; return DB.update(Act.p('state'), { bl: n, bm: n >= 5 ? z.img : z.bl[n - 1] }); },
+    if (n === (s.bl || 1)) return; return Act.sameQ(s, c => (c.bl || 1) >= n ? c : { ...c, bl: n, bm: n >= 5 ? z.img : z.bl[n - 1] }); }, /* pult ja teler korraga: ikka üks aste */
   blurMark(q, ids) { const o = {}; ids.forEach(id => o[id] = Game.blurPts(Act.G, q, id)); return DB.update(Act.p('marks/' + q), o); },
   justStarted() { const s = Act.S(); return s.phase === 'question' && s.at && now() - s.at < 3000; },
   mark(q, ids, v) { const o = {}; ids.forEach(id => o[id] = v); return DB.update(Act.p('marks/' + q), o); },
