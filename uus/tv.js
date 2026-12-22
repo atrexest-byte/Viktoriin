@@ -73,8 +73,9 @@ async function startTV(root) {
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div>`;
       /* hägune pilt: pilt võtab parempoolse veeru kogu kõrguse, tekst ja mängijad on vasakul */
       if (bl) return `<div class="qbl"><div class="qbl-l">${top}<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div style="display:grid;gap:.8em">${foot}</div></div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>`;
+      const ot = G.qs[q] && G.qs[q].ot, ordl = ot ? `<div class="ordtv">${ot.map((t, k) => `<span><b>${'ABCD'[k]}</b>${esc(t)}</span>`).join('')}</div><p class="ordinfo">🔢 ${ORD_INFO}</p>` : '', mq = `<div class="mq ${qsize(x.q)}${ot ? ' qord' : ''}">${esc(x.q)}${H}</div>`;
       return `${top}
-      ${bl ? `<div class="qimg qblur"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>` : img ? `<div class="qimg"><div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : `<div class="mq ${qsize(x.q)}${G.qs[q].ot ? ' qord' : ''}">${esc(x.q)}${H}</div>`}${G.qs[q] && G.qs[q].ot ? `<div class="ordtv">${G.qs[q].ot.map((t, k) => `<span><b>${'ABCD'[k]}</b>${esc(t)}</span>`).join('')}</div><p class="ordinfo">🔢 ${ORD_INFO}</p>` : ''}
+      ${img ? `<div class="qimg${ot ? ' qimgo' : ''}">${ot ? `<div class="qimgl">${mq}${ordl}</div>` : mq}<img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : mq + ordl}
       <div style="display:grid;gap:.8em"><div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div></div>`; },
     video: () => { const q = S().q, x = fullQ(q);
@@ -146,7 +147,7 @@ async function startTV(root) {
     if (box._n !== ps.length || box._po !== po) {
       box._n = ps.length; box._po = po;
       box.innerHTML = ps.map(([id, x], i) => { const a = Game.ans(G, q, id), j = Game.jok(G, id, q);
-        return `<div class="acard" data-card="${esc(id)}" style="animation-delay:${(.15 + i * .05).toFixed(2)}s">${avImg(x)}<div><span class="nm">${esc(x.name)}${j ? '<span class="jk2">🎄 joker</span>' : ''}</span><div class="an${a == null ? ' none' : ''}">${a == null ? 'vastus puudub' : esc(a)}</div></div><span data-sl></span>${po ? '' : `<div class="bk">${[0, 1, 2, 3].map(v => `<button data-bk="${esc(id)}" data-v="${v}" aria-label="${v} punkti">${v}</button>`).join('')}</div>`}</div>`; }).join('');
+        return `<div class="acard" data-card="${esc(id)}" style="animation-delay:${(.15 + i * .05).toFixed(2)}s">${avImg(x)}<div><span class="nm">${esc(x.name)}${j ? '<span class="jk2">🎄 joker</span>' : ''}</span><div class="an${a == null ? ' none' : ''}">${a == null ? 'vastus puudub' : esc(a)}</div></div><span data-sl></span>${po ? '' : `<div class="bk">${(Game.isBlur(G, q) ? [...new Set([0, a == null ? 0 : Game.blurPts(G, q, id)])] : G.qs[q].ot ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]).map(v => `<button data-bk="${esc(id)}" data-v="${v}" aria-label="${v} punkti">${v}</button>`).join('')}</div>`}</div>`; }).join('');
       box.querySelectorAll('[data-sl]').forEach(s => s._m = undefined);
     }
     box.querySelectorAll('[data-card]').forEach(c => {
@@ -299,7 +300,7 @@ async function startTV(root) {
     const rows = Game.table(G); if (!rows.length) return;
     const w = r => ({ name: r.name, av: r.p.av || 'rebane', self: r.p.self || '', s: r.s });
     const d = new Date();
-    await DB.set(`${LIB}/hall/${code}`, { t: Date.now(), y: String(d.getFullYear()), title: G.meta.title, date: `${d.getDate()}. ${['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'][d.getMonth()]}`, n: rows.length, w: w(rows[0]), p2: rows[1] ? w(rows[1]) : null, p3: rows[2] ? w(rows[2]) : null });
+    await DB.set(`${LIB}/hall/${code}${G.meta.run ? '_' + G.meta.run : ''}`, { t: Date.now(), y: String(d.getFullYear()), title: G.meta.title, date: `${d.getDate()}. ${['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'][d.getMonth()]}`, n: rows.length, w: w(rows[0]), p2: rows[1] ? w(rows[1]) : null, p3: rows[2] ? w(rows[2]) : null });
     DB.set(p('meta/hallSaved'), 1);
   }
 
@@ -365,7 +366,7 @@ async function startTV(root) {
   DB.on('games/' + code, async v => {
     const first = G === undefined; G = v; Act.G = v;
     if (first && G) {
-      Z = await Lib.quiz(G.meta.quiz); Act.Z = Z;
+      Z = await Lib.gameQuiz(code, G.meta.quiz); Act.Z = Z;
       const bg = G.meta.th === 'oma' && G.meta.bgimg ? await getMedia(G.meta.bgimg, 'tv') : null;
       applyTheme(G.meta, document.documentElement, bg);
       document.title = G.meta.title || 'Mälumäng';

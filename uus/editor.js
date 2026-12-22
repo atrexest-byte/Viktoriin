@@ -51,8 +51,8 @@ async function startEditor(root) {
 
   /* ---------- avaleht ---------- */
   const hallHTML = () => `<div class="hall"><h2>🏆 Auhall</h2><p class="note" style="margin:-4px 0 2px">Iga päris mängu tulemused salvestuvad siia automaatselt. Proovimänge siia ei salvestata.</p>${hall.length ? hall.map(h => `<div class="hr"><span class="y">${esc(h.y)}</span><img src="${esc(h.w.self || AVU[h.w.av] || AVU.rebane)}" alt=""><div class="w"><b>🥇 ${esc(h.w.name)} · ${h.w.s} punkti</b><span>${esc(h.title)} · ${esc(h.date)} · ${h.n} mängijat</span></div><span class="tp" title="2. ja 3. koht">${[h.p2, h.p3].filter(Boolean).map(x => `<img src="${esc(x.self || AVU[x.av] || AVU.rebane)}" alt="${esc(x.name)}" title="${esc(x.name)}">`).join('')}</span></div>`).join('') : '<p class="empty">Siin on veel tühi. Esimese päris mängu järel tuleb siia võitja.</p>'}</div>`;
-  const liveHTML = () => { if (!live || !liveG || !liveG.meta) return ''; const n = Object.keys(liveG.players || {}).length, ph = (liveG.state || {}).phase;
-    return `<div class="livec"><button class="b sm endl" data-endlive="${esc(live.code)}">✕ Lõpeta mäng</button><b>${esc(liveG.meta.title)}</b><span class="note">Teleris käib ${liveG.meta.test ? 'proovimäng' : 'mäng'} <b style="color:var(--ink);font:inherit">${esc(live.code)}</b> · ${n} mängijat · ${({ lobby: 'ootevaade', question: 'küsimus käib', grading: 'hindamine', vote: 'hääletus', voteres: 'hääletuse tulemused', reveal: 'kohtade avamine', credits: 'lõputiitrid' })[ph] || ''}</span>
+  const liveHTML = () => { if (!live || !liveG || !liveG.meta) return ''; const n = Game.players(liveG).length, ph = (liveG.state || {}).phase;
+    return `<div class="livec"><button class="b sm endl" data-endlive="${esc(live.code)}">✕ Lõpeta mäng</button><b>${esc(liveG.meta.title)}</b><span class="note">Teleris käib ${liveG.meta.test ? 'proovimäng' : 'mäng'} <b style="color:var(--ink);font:inherit">${esc(live.code)}</b> · ${n} mängijat · ${({ lobby: 'ootevaade', question: 'küsimus käib', grading: 'hindamine', board: 'seis', vote: 'hääletus', voteres: 'hääletuse tulemused', reveal: 'kohtade avamine', credits: 'lõputiitrid' })[ph] || ''}</span>
     <div class="acts"><button class="b p sm" data-pult>🎮 Ava pult</button><button class="b sm" data-tvhere="${esc(live.code)}">📺 Tee sellest teler</button><a class="b sm" href="?g=${esc(live.code)}${DEMO ? '&demo' : ''}" target="_blank" rel="noopener">📱 Mängija vaade</a></div><span class="note" style="font-size:12.5px">Pult on saatejuhi telefon: õige vastus, hindamine ja kõik nupud. Kui teler käivitab uue mängu, leiab pult selle ise üles.</span></div>`; };
   function listView() {
     return `<div class="scr"><div data-live>${liveHTML()}</div><div class="bar"><h2 class="grow" style="font:600 26px 'Playfair Display',serif">Sinu mälumängud</h2></div><div class="qzl">${order().map(z => `<div class="qz"><div class="qzt tset ${tc(z)}"><span class="logo tacc">${icon(z)}</span></div><h3>${esc(z.title)}</h3><p>${z.qs.length} küsimust · ${z.qs.filter(q => q.img).length} pildiga · muudetud ${esc(fmtTime(z.edited))}</p><div class="acts"><button class="b p sm" data-open="${z.id}">✏️ Muuda</button><button class="b sm" data-setq="${z.id}">⚙️ Seaded</button><button class="b sm" data-play="${z.id}">▶ Mängi</button><button class="b sm" data-test="${z.id}">🧪 Mängu proovimine</button></div></div>`).join('')}<button class="qz new" data-newq><span>+</span><b>Uus mälumäng</b><p>Alusta tühjalt lehelt</p></button></div>${hallHTML()}</div>${testModal()}`;
@@ -95,7 +95,7 @@ async function startEditor(root) {
     <div class="two"><label class="f">Vihje<small>Valikuline, näidatakse küsimuse all</small><input class="in" data-f="h" value="${esc(q.h || '')}" placeholder="Vihjet pole"></label>
     <label class="f">Märkus sulle<small>Näed ainult sina pultis</small><input class="in" data-f="n" value="${esc(q.n || '')}" placeholder="Näiteks: mõlemad peavad olema õiged"></label></div>
     <label class="f">Selgitus<small>Näidatakse pärast vastuste lukustamist teleris ja telefonides</small><textarea class="in" rows="3" data-f="e" placeholder="Huvitav lisainfo vastuse kohta">${esc(q.e || '')}</textarea></label>
-    <div class="f" style="display:grid;gap:8px"><b style="font-size:15px">Pilt</b>${q.img ? `<div class="pic">${imgHTML(q)}<div style="display:grid;gap:8px"><div class="seg" data-pos><button aria-pressed="${q.pos === 'q'}" data-p="q">Küsimuse juures</button><button aria-pressed="${q.pos === 'expl'}" data-p="expl">Selgituse juures</button><button aria-pressed="${q.pos === 'blur'}" data-p="blur">🔍 Hägune, teravneb puldist</button><button aria-pressed="${q.pos === 'tiles'}" data-p="tiles">🟩 Ruutude all, avad puldist</button><button aria-pressed="${q.pos === 'zoom'}" data-p="zoom">🔎 Suumitud, suumid puldist välja</button></div><button class="b q sm" data-rmimg>Eemalda pilt</button></div></div>` : `<label class="drop">📷 Lisa pilt telefonist või arvutist<input type="file" accept="image/*" data-file hidden></label>`}${q.img && q.pos === 'zoom' ? `<div class="zwrap"><div class="zpick" title="Koputa kohta, kust suum algab"><img data-mid="${esc(q.img)}" data-sz="tv" alt="Vali suumi alguskoht"><i class="zdot" style="left:${((q.zc || [.5, .5])[0] * 100).toFixed(1)}%;top:${((q.zc || [.5, .5])[1] * 100).toFixed(1)}%"></i></div><div class="zprev"><small>1. aste: nii näevad mängijad algul</small>${q.bl && q.blm === 'zoom' ? `<img data-mid="${esc(q.bl[0])}" data-sz="tv" alt="">` : '<span class="muted small">Teen…</span>'}</div></div>` : ''}<span class="cnt" data-imginfo>${q.img && q.pos === 'zoom' ? (lvOK(q) ? '🔎 Koputa suurel pildil kohta, kust suum algab. Mängu ajal suumid puldist 5 astmega välja, kuni kogu pilt on näha. Õige vastus annab 5 p (1. aste) kuni 1 p (kogu pilt).' : 'Teen suumitud pilte…') : q.img && q.pos === 'tiles' ? (lvOK(q) ? `🟩 Pilt on ${q.tg[0] * q.tg[1]} ruudu all. Mängu ajal näed puldis pilti ruutudega ja koputad ise, milline ruut avaneb. Õige vastus annab 5 p (0–2 ruutu lahti) kuni 1 p (kogu pilt lahti).` : 'Teen ruute…') : q.img && q.pos === 'blur' ? (q.bl && q.bl.length === 4 ? '🔍 Hägune pilt: algul väga udune, sina teed puldist 5 astmega teravamaks. Telefonid saavad ainult lubatud astme pildi. Õige vastus annab 5 p (1. aste) kuni 1 p (terav pilt).' : 'Teen häguseid pilte…') : q.img ? 'Pildist on kaks suurust: teler 1920 px, telefonid 1280 px. „Selgituse juures“ ei reeda pilt vastust.' : 'Redaktor teeb igast pildist kaks suurust: telerile full HD (1920 px) ja telefonidele 1280 px'}</span></div>
+    <div class="f" style="display:grid;gap:8px"><b style="font-size:15px">Pilt</b>${q.img ? `<div class="pic">${imgHTML(q)}<div style="display:grid;gap:8px"><div class="seg" data-pos><button aria-pressed="${q.pos === 'q'}" data-p="q">Küsimuse juures</button><button aria-pressed="${q.pos === 'expl'}" data-p="expl">Selgituse juures</button>${isOrd(q) ? '' : `<button aria-pressed="${q.pos === 'blur'}" data-p="blur">🔍 Hägune, teravneb puldist</button><button aria-pressed="${q.pos === 'tiles'}" data-p="tiles">🟩 Ruutude all, avad puldist</button><button aria-pressed="${q.pos === 'zoom'}" data-p="zoom">🔎 Suumitud, suumid puldist välja</button>`}</div><button class="b q sm" data-rmimg>Eemalda pilt</button></div></div>` : `<label class="drop">📷 Lisa pilt telefonist või arvutist<input type="file" accept="image/*" data-file hidden></label>`}${q.img && q.pos === 'zoom' ? `<div class="zwrap"><div class="zpick" title="Koputa kohta, kust suum algab"><img data-mid="${esc(q.img)}" data-sz="tv" alt="Vali suumi alguskoht"><i class="zdot" style="left:${((q.zc || [.5, .5])[0] * 100).toFixed(1)}%;top:${((q.zc || [.5, .5])[1] * 100).toFixed(1)}%"></i></div><div class="zprev"><small>1. aste: nii näevad mängijad algul</small>${q.bl && q.blm === 'zoom' ? `<img data-mid="${esc(q.bl[0])}" data-sz="tv" alt="">` : '<span class="muted small">Teen…</span>'}</div></div>` : ''}<span class="cnt" data-imginfo>${q.img && q.pos === 'zoom' ? (lvOK(q) ? '🔎 Koputa suurel pildil kohta, kust suum algab. Mängu ajal suumid puldist 5 astmega välja, kuni kogu pilt on näha. Õige vastus annab 5 p (1. aste) kuni 1 p (kogu pilt).' : 'Teen suumitud pilte…') : q.img && q.pos === 'tiles' ? (lvOK(q) ? `🟩 Pilt on ${q.tg[0] * q.tg[1]} ruudu all. Mängu ajal näed puldis pilti ruutudega ja koputad ise, milline ruut avaneb. Õige vastus annab 5 p (0–2 ruutu lahti) kuni 1 p (kogu pilt lahti).` : 'Teen ruute…') : q.img && q.pos === 'blur' ? (q.bl && q.bl.length === 4 ? '🔍 Hägune pilt: algul väga udune, sina teed puldist 5 astmega teravamaks. Telefonid saavad ainult lubatud astme pildi. Õige vastus annab 5 p (1. aste) kuni 1 p (terav pilt).' : 'Teen häguseid pilte…') : q.img ? 'Pildist on kaks suurust: teler 1920 px, telefonid 1280 px. „Selgituse juures“ ei reeda pilt vastust.' : 'Redaktor teeb igast pildist kaks suurust: telerile full HD (1920 px) ja telefonidele 1280 px'}</span></div>
     <div style="display:grid;gap:8px"><b style="font-size:15px">Video (YouTube)</b><span class="cnt" style="margin-top:-4px">Lae video YouTube'i nähtavusega „Varjatud“ ja kleebi siia link. Video näidatakse ainult teleris, küsimus jääb ülaserva.</span>
     <input class="in" data-f="yt" placeholder="https://youtu.be/..." value="${esc(q.yt || '')}" inputmode="url">
     <div class="two"><label class="f" style="font-size:14px">Algus<input class="in" data-f="ys" placeholder="0:00" value="${esc(q.ys || '')}"></label><label class="f" style="font-size:14px">Lõpp<input class="in" data-f="ye" placeholder="video lõpuni" value="${esc(q.ye || '')}"></label></div>
@@ -156,9 +156,11 @@ M: märkus sulle (pole kohustuslik)</pre>
   const obs = new MutationObserver(() => { hydrate(); const p = app.querySelector('.pnl'); if (!p) return; const ov = getComputedStyle(p).position; const h = (ov === 'fixed' || ov === 'absolute') && !openEd; if (p.hidden !== h) p.hidden = h; });
   obs.observe(app, { childList: true, subtree: true });
   function render() { app.innerHTML = scr === 'list' ? listView() : quizView(); bindDrag(); window.scrollTo(0, 0); }
-  function refreshEd() { const p = app.querySelector('[data-edp]'); if (p) p.innerHTML = edPanel(); const q = Z() && Z().qs[sel]; if (q && q.yt) ytCheck(q); }
+  /* paneel joonistatakse uuesti, aga pooleli kirjutamine jätkub samast kohast */
+  function refreshEd() { const p = app.querySelector('[data-edp]'), f = document.activeElement, fk = p && p.contains(f) && ['f', 'of', 'oy'].find(k => f.dataset[k] != null), fs = fk && `[data-${fk}="${f.dataset[fk]}"]`, fp = fk && [f.selectionStart, f.selectionEnd], fq = p && p._q;
+    if (p) { p.innerHTML = edPanel(); p._q = sel; } if (fk && fq === sel) { const n = p.querySelector(fs); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(...fp); } catch (e) {} } } const q = Z() && Z().qs[sel]; if (q && q.yt) ytCheck(q); }
   function refreshList() { const z = Z(), l = app.querySelector('[data-ql]'); if (!l) return; l.innerHTML = z.qs.map((q, i) => cardHTML(q, i, z.qs.length)).join('') + '<button class="b addq" data-add>+ Lisa küsimus</button>'; const st = app.querySelector('.stats'); if (st) st.textContent = statsLine(z); bindDrag(); }
-  function refreshCard() { const z = Z(), c = app.querySelector(`.qc[data-i="${sel}"]`); if (c) { const t = document.createElement('div'); t.innerHTML = cardHTML(z.qs[sel], sel, z.qs.length); c.replaceWith(t.firstChild); bindDrag(); } }
+  function refreshCard(i = sel) { const z = Z(), c = app.querySelector(`.qc[data-i="${i}"]`); if (c && z && z.qs[i]) { const t = document.createElement('div'); t.innerHTML = cardHTML(z.qs[i], i, z.qs.length); c.replaceWith(t.firstChild); bindDrag(); } }
   const isOv = () => { const p = app.querySelector('.pnl'); return !!p && ['fixed', 'absolute'].includes(getComputedStyle(p).position); };
   function select(i) { sel = i; delArm = false; openEd = true; app.querySelectorAll('.qc').forEach(c => c.classList.toggle('sel', +c.dataset.i === i)); refreshEd(); if (isOv()) window.scrollTo(0, 0); }
   function move(a, b) { const z = Z(); if (b < 0 || b >= z.qs.length) return; lastAct = 'järjekorra muutmine'; const [x] = z.qs.splice(a, 1); z.qs.splice(b, 0, x); if (sel === a) sel = b; else if (a < sel && b >= sel) sel--; else if (a > sel && b <= sel) sel++; refreshList(); refreshEd(); saved(); }
@@ -167,7 +169,11 @@ M: märkus sulle (pole kohustuslik)</pre>
   const closeOv = () => app.querySelectorAll('.ov').forEach(o => o.hidden = true);
   function openQuiz(id, ed) { cur = id; sel = 0; scr = 'quiz'; openEd = !!ed; pre = clean(Z()); burst = { t: 0, act: '' }; lastSnap = 0; render(); }
   async function play(id, test) {
-    const z = quizzes[id]; if (!z.qs.filter(q => q.q.trim()).length) { say('Selles mälumängus pole veel küsimusi.'); return; }
+    const z = quizzes[id];
+    for (const [i, q] of z.qs.entries()) { if (!q.q.trim()) continue; /* poolikud küsimused rikuksid mängu: ütleme enne alustamist */
+      if (isOrd(q)) { const t = q.ord.map(o => norm(o.t)); if (t.includes('') || new Set(t).size < t.length) { say(`Küsimus ${i + 1}: reastamisel ${t.includes('') ? 'on mõni asi kirjutamata' : 'on kaks ühesugust asja'}. Paranda see enne mängu.`, 6000); return; } }
+      else if (q.img && LVP.includes(q.pos) && !lvOK(q)) { say(`Küsimus ${i + 1}: teen pilti valmis…`, 20000); await makeBlur(q); if (!lvOK(q)) { say(`Küsimuse ${i + 1} pilti ei saanud valmis teha. Kontrolli ühendust ja proovi uuesti.`, 6000); return; } await Lib.save(z); } }
+    if (!z.qs.filter(q => q.q.trim()).length) { say('Selles mälumängus pole veel küsimusi.'); return; }
     if (svT) { clearTimeout(svT); await Lib.save(Z() || z); }
     const zz = normQuiz(clean(z)); zz.qs = zz.qs.filter(q => q.q.trim());
     say(test ? 'Avan proovimängu…' : 'Avan teleri…');
@@ -182,7 +188,7 @@ M: märkus sulle (pole kohustuslik)</pre>
     const t = e.target.closest('button,[data-i],.qz.new'); if (!t) return; const d = t.dataset;
     if (d.pult != null) { go('pult'); return; }
     if (d.tvhere) { LS.set('mm-tv', d.tvhere); go('tv'); return; }
-    if (d.endlive) { if (!confirm('Lõpetan mängu ' + d.endlive + '? Mängijad ei saa sellega enam jätkata.')) return; const c = d.endlive; await DB.remove('games/' + c); const lv = await Lib.live(); if (lv && lv.code === c) await DB.remove(`${LIB}/live`); if (LS.get('mm-tv') === c) LS.del('mm-tv'); return; }
+    if (d.endlive) { if (!confirm('Lõpetan mängu ' + d.endlive + '? Mängijad ei saa sellega enam jätkata.')) return; const c = d.endlive; await Lib.drop(c); const lv = await Lib.live(); if (lv && lv.code === c) await DB.remove(`${LIB}/live`); if (LS.get('mm-tv') === c) LS.del('mm-tv'); return; }
     if (d.open) { openQuiz(d.open, false); return; }
     if (d.setq) { openQuiz(d.setq, false); app.querySelector('[data-ov=set]').hidden = false; return; }
     if (d.test) { cur = d.test; app.querySelector('[data-ov=test]').hidden = false; return; }
@@ -198,7 +204,7 @@ M: märkus sulle (pole kohustuslik)</pre>
     if (d.closeed != null) { openEd = false; refreshEd(); const c = app.querySelector(`.qc[data-i="${sel}"]`); c && c.scrollIntoView({ block: 'center' }); return; }
     if (d.del != null) { if (!delArm) { delArm = true; refreshEd(); return; } lastAct = 'küsimuse ' + (sel + 1) + ' kustutamine'; const z = Z(); z.qs.splice(sel, 1); if (!z.qs.length) z.qs.push(blankQ()); sel = Math.min(sel, z.qs.length - 1); delArm = false; refreshList(); refreshEd(); saved(); say('Küsimus kustutatud. Ajaloost saad selle tagasi.'); return; }
     if (d.qt) { const q = Z().qs[sel]; lastAct = 'küsimuse tüüp';
-      if (d.qt === 'ord') { if (!isOrd(q)) { q.ord = Array.from({ length: ORD_N }, () => ({ t: '', y: '' })); q.a = ordA(q); } }
+      if (d.qt === 'ord') { if (!isOrd(q)) { q.ord = Array.from({ length: ORD_N }, () => ({ t: '', y: '' })); q.a = ordA(q); if (LVP.includes(q.pos)) q.pos = 'q'; } }
       else if (isOrd(q)) { q.ord = null; q.a = ''; }
       refreshEd(); refreshCard(); saved(); return; }
     if (d.m) { pvMode = d.m; refreshEd(); return; }
@@ -238,16 +244,16 @@ M: märkus sulle (pole kohustuslik)</pre>
       if (t.matches('[data-bgfile]')) { lastAct = 'taustapilt'; const r = await resizeFile(f, 1920, false, .8), id = 'm' + rid(10).toLowerCase(); await DB.set(`${LIB}/media/${id}`, { tv: r.url }); MEDIA[id] = { tv: r.url }; z.bgimg = id; z.th = 'oma'; themeCSS(); refreshSet(); saved(); return; }
       if (t.matches('[data-icfile]')) { lastAct = 'ikoon'; const r = await resizeFile(f, 256, true, .85); z.icimg = r.url; z.ic = 'oma'; refreshSet(); saved(); return; }
       if (!t.matches('[data-file]')) return;
-      lastAct = 'pildi lisamine'; const info = app.querySelector('[data-imginfo]'); if (info) info.textContent = 'Teen pildist kaks suurust ja salvestan…';
+      lastAct = 'pildi lisamine'; const q = z.qs[sel]; /* pilt läheb sellele küsimusele, mille juures see valiti */ const info = app.querySelector('[data-imginfo]'); if (info) info.textContent = 'Teen pildist kaks suurust ja salvestan…';
       const tv = await resizeFile(f, 1920, false, .82), ph = await resizeFile(f, 1280, false, .8), id = 'm' + rid(10).toLowerCase();
       await DB.set(`${LIB}/media/${id}`, { tv: tv.url, ph: ph.url }); MEDIA[id] = { tv: tv.url, ph: ph.url };
-      const q = z.qs[sel]; q.img = id; q.pos = q.pos || 'q'; q.bl = null; refreshEd(); refreshCard(); saved(); if (q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') { q.zc = null; await makeBlur(q); return; }
-      const i2 = app.querySelector('[data-imginfo]'); if (i2) i2.innerHTML = `Algne ${Math.round(f.size / 1024)} KB → <b>teler</b> ${kb(tv.url)} KB (${tv.w}×${tv.h}) · <b>telefonid</b> ${kb(ph.url)} KB (${ph.w}×${ph.h})`;
+      if (!z.qs.includes(q)) return; q.img = id; q.pos = q.pos || 'q'; q.bl = null; if (z.qs[sel] === q) refreshEd(); refreshCard(z.qs.indexOf(q)); saved(); if (q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') { q.zc = null; await makeBlur(q); return; }
+      const i2 = z.qs[sel] === q && app.querySelector('[data-imginfo]'); if (i2) i2.innerHTML = `Algne ${Math.round(f.size / 1024)} KB → <b>teler</b> ${kb(tv.url)} KB (${tv.w}×${tv.h}) · <b>telefonid</b> ${kb(ph.url)} KB (${ph.w}×${ph.h})`;
     } catch (err) { say('Pilti ei saanud lugeda. Proovi mõnda teist pilti.'); }
   });
 
   /* hägune pilt: 4 udust astet eraldi failidena (5. aste on terav pilt ise) */
-  const lvOK = q => !!(q.bl && (q.blm || 'blur') === q.pos && (q.pos === 'tiles' ? q.tg : q.bl.length === 4));  /* zoom: bl tühjendatakse, kui alguskoht muutub */
+  const LVP = ['blur', 'tiles', 'zoom'], lvOK = q => !!(q.bl && (q.blm || 'blur') === q.pos && (q.pos === 'tiles' ? q.tg : q.bl.length === 4));  /* zoom: bl tühjendatakse, kui alguskoht muutub */
   async function makeBlur(q) {
     const img = q.img, pos = q.pos; try {
       const src = await getMedia(img, 'tv'); if (!src) throw 0;
@@ -257,7 +263,7 @@ M: märkus sulle (pole kohustuslik)</pre>
       else lv = await blurLevels(src);
       const zc = q.zc, ids = [];
       for (const u of lv) { const id = 'm' + rid(10).toLowerCase(); await DB.set(`${LIB}/media/${id}`, { tv: u }); MEDIA[id] = { tv: u }; ids.push(id); }
-      if (q.img !== img || q.pos !== pos || q.zc !== zc) return; q.bl = ids; q.blm = pos; q.tg = tg; lastAct = pos === 'tiles' ? 'ruutudega pilt' : pos === 'zoom' ? 'suumitud pilt' : 'hägune pilt'; refreshEd(); refreshCard(); saved();
+      if (q.img !== img || q.pos !== pos || q.zc !== zc) return; q.bl = ids; q.blm = pos; q.tg = tg; lastAct = pos === 'tiles' ? 'ruutudega pilt' : pos === 'zoom' ? 'suumitud pilt' : 'hägune pilt'; const z = Z(); if (z && z.qs[sel] === q) refreshEd(); if (z && z.qs.includes(q)) { refreshCard(z.qs.indexOf(q)); saved(); }
     } catch (e) { say('Häguseid pilte ei saanud teha. Proovi pilt uuesti lisada.'); }
   }
 
@@ -265,10 +271,10 @@ M: märkus sulle (pole kohustuslik)</pre>
   let liveUnsub = null;
   DB.on(`${LIB}/live`, v => {
     /* proovimäng lõpeb ise 2 tunni pärast, et see ei jääks avalehele rippuma */
-    if (v && v.code && v.test && Date.now() - (v.t || 0) > 2 * 3600e3) { DB.remove('games/' + v.code); DB.remove(`${LIB}/live`); if (LS.get('mm-tv') === v.code) LS.del('mm-tv'); return; }
+    if (v && v.code && v.test && Date.now() - (v.t || 0) > 2 * 3600e3) { Lib.drop(v.code); DB.remove(`${LIB}/live`); if (LS.get('mm-tv') === v.code) LS.del('mm-tv'); return; }
     live = v; if (liveUnsub) { liveUnsub(); liveUnsub = null; } liveG = null;
-    const upd = () => { const el = app.querySelector('[data-live]'); if (el) el.innerHTML = liveHTML(); };
-    if (v && v.code) liveUnsub = DB.on('games/' + v.code + '/meta', m => { liveG = m ? { meta: m } : null; if (m) Promise.all([DB.get('games/' + v.code + '/players'), DB.get('games/' + v.code + '/state')]).then(([pl, st]) => { if (liveG) { liveG.players = pl; liveG.state = st; } upd(); }); else upd(); });
+    const upd = () => { const el = app.querySelector('[data-live]'), h = liveHTML(); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
+    if (v && v.code) { const g = {}, us = ['meta', 'players', 'state'].map(k => DB.on(`games/${v.code}/${k}`, x => { g[k] = x; liveG = g.meta ? g : null; upd(); })); liveUnsub = () => us.forEach(u => u()); }
     upd();
   });
   render();

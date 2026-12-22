@@ -5,14 +5,14 @@
 async function startPlayer(root, code) {
   const pidKey = 'mm-pid-' + code;
   let pid = SS.get(pidKey); if (!pid) { pid = rid(10); SS.set(pidKey, pid); }
-  let G, key = '', editing = false, draft = '', nameDraft = '', claim = null, nameErr = '', pick = { k: AVS[0].k, self: '' }, cool = false, vq = '', vpick = null, vEdit = false, weak = false, wasOff = false, joined = false;
+  let G, key = '', editing = false, draft = '', nameDraft = '', claim = null, nameErr = '', pick = { k: AVS[0].k, self: '' }, cool = false, vq = '', vpick = null, vEdit = false, weak = false, wasOff = false, wasOn = false, joined = false;
   const p = s => `games/${code}/${s}`;
   root.innerHTML = `<div class="phone" id="ph"><p class="muted">Laadin…</p></div><div class="netb ok" id="netok" hidden><span>✓</span><span>Ühendus taastatud<small>Kõik on alles.</small></span></div>`;
   const app = $('#ph');
   watchConnection('Ühendan uuesti… Vastus ja punktid on alles.');
-  DB.conn(c => { if (!c) wasOff = true; else if (wasOff) { wasOff = false; const n = $('#netok'); n.hidden = false; setTimeout(() => n.hidden = true, 3500); if (G && G.players && G.players[pid]) markOn(); } });
+  DB.conn(c => { if (!c) wasOff = wasOn; else if (wasOff) { wasOff = false; const n = $('#netok'); n.hidden = false; setTimeout(() => n.hidden = true, 3500); if (me()) markOn(); } if (c) wasOn = true; });
 
-  const S = () => Game.S(G), N = () => Game.N(G), me = () => G && G.players && G.players[pid];
+  const S = () => Game.S(G), N = () => Game.N(G), me = () => { const x = G && G.players && G.players[pid]; return x && x.name ? x : null; };
   const late = () => { const s = S(); return s.phase === 'question' && s.endsAt && s.hold == null && now() > s.endsAt; };
   const tag = q => `<span class="tg">Küsimus <b>${q + 1}</b> / ${N()}</span>`;
   const brand = (h, sub) => `<div class="brand"><span class="logo">${iconHTML(G && G.meta)}</span><div><h1>${esc(h)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>`;
@@ -134,7 +134,10 @@ async function startPlayer(root, code) {
     const af = $('#af');
     if (af) af.onsubmit = e => { e.preventDefault(); const s = S(); if (s.phase !== 'question' || late()) return; const v = $('#ans').value.trim().slice(0, 160); if (!v) return;
       editing = false; draft = ''; LS.del(dkey()); const tx = $('#ans'); if (tx) tx.value = ''; const b = af.querySelector('button'); b.disabled = true; let sent = false;
-      DB.set(p(`answers/${s.q}/${pid}`), v).then(() => { sent = true; }); if (s.bl) DB.set(p(`alv/${s.q}/${pid}`), s.bl);
+      const old = Game.ans(G, s.q, pid), same = old != null && sameKey(old) === sameKey(v);
+      DB.set(p(`answers/${s.q}/${pid}`), v).then(() => { sent = true; });
+      if (s.bl && !(same && G.alv && G.alv[s.q] && G.alv[s.q][pid])) DB.set(p(`alv/${s.q}/${pid}`), s.bl); /* sama vastus uuesti: varasem aste jääb alles */
+      if (!same && Game.mark(G, s.q, pid) != null) DB.remove(p(`marks/${s.q}/${pid}`)); /* uuesti avatud küsimus: muudetud vastus vajab uut hinnet */
       setTimeout(() => { if (!sent && b.isConnected) b.textContent = 'Saadan kohe, kui ühendus tuleb…'; }, 1200);
       setTimeout(render, 60); };
     const eb = $('#editb'); if (eb) eb.onclick = () => { editing = true; render(); };
@@ -193,7 +196,7 @@ async function startPlayer(root, code) {
 
   DB.on('games/' + code, v => {
     G = v;
-    if ((!G || !G.meta) && joined) { joined = false; DB.offDisc(p(`players/${pid}/on`)); }
+    if ((!G || !G.meta || !me()) && joined) { joined = false; DB.offDisc(p(`players/${pid}/on`)); }
     if (G && G.meta) { if (!render.th) { render.th = 1; applyTheme(G.meta); document.title = G.meta.title || 'Mälumäng'; } if (me() && !joined) { joined = true; markOn(); preload(); } }
     render();
   });

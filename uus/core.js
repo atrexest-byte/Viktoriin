@@ -64,6 +64,7 @@ function localBackend() {
     update: (p, o) => { for (const k in o) chk(o[k], p + '/' + k); return write(t => { for (const k in o) setAt(t, p + '/' + k, o[k]); }); },
     push: (p, v) => { const k = Date.now().toString(36) + rid(4); return write(t => setAt(t, p + '/' + k, v)).then(() => k); },
     remove: p => write(t => setAt(t, p, null)),
+    txn: (p, f) => { let ok = false; return write(t => { const r = f(getAt(t, p) ?? null); if (r === undefined) return; chk(r, p); setAt(t, p, r); ok = true; }).then(() => ok); },
     on(p, cb) { const s = { p, cb }; subs.push(s); setTimeout(() => cb(getAt(read(), p) ?? null)); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
   };
 }
@@ -83,6 +84,8 @@ async function fbBackend(cfg) {
     update: (p, o) => db.ref(p).update(o),
     push: (p, v) => { const r = db.ref(p).push(); return r.set(v).then(() => r.key); },
     remove: p => db.ref(p).remove(),
+    /* muudab ainult siis, kui serveris on endiselt oodatud seis (f tagastab undefined = jäta muutmata) */
+    txn: (p, f) => db.ref(p).transaction(f).then(r => r.committed),
     on(p, cb) { const r = db.ref(p), h = s => cb(s.val()); r.on('value', h); return () => r.off('value', h); }
   };
 }
@@ -309,7 +312,8 @@ const Game = {
   S: G => (G && G.state) || { phase: 'lobby', q: 0 },
   set: G => (G && G.meta && G.meta.set) || {},
   hide: G => { const n = Game.N(G), p = (Game.set(G).pub ?? 75) / 100; return p >= 1 ? n : Math.max(1, Math.floor(n * p)); },
-  players: G => Object.entries((G && G.players) || {}).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)),
+  /* nimeta kirje võib tekkida, kui eemaldatud mängija telefon ühenduse katkestab: seda ei loeta mängijaks */
+  players: G => Object.entries((G && G.players) || {}).filter(([, p]) => p && p.name).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)),
   ans: (G, i, id) => { const v = G && G.answers && G.answers[i] && G.answers[i][id]; return v == null || String(v).trim() === '' ? null : String(v); },
   mark: (G, i, id) => { const v = G && G.marks && G.marks[i] && G.marks[i][id]; return v == null ? null : +v; },
   jok: (G, id, i) => !!(G && G.jokers && G.jokers[id] && G.jokers[id][i]),
@@ -317,6 +321,7 @@ const Game = {
   isBlur: (G, i) => !!(G && G.qs && G.qs[i] && G.qs[i].bl),
   alv: (G, i, id) => { const v = G && G.alv && G.alv[i] && G.alv[i][id]; return v ? +v : 5; }, /* mis astmel vastas */
   blurPts: (G, i, id) => 6 - Game.alv(G, i, id),
+  qmax: (G, i) => { const x = (G && G.qs && G.qs[i]) || {}; return x.bl ? 5 : x.ot ? ORD_N : 3; }, /* küsimuse täispunktid */
   pts: (G, i, id) => (Game.mark(G, i, id) || 0) * (Game.jok(G, id, i) ? 2 : 1),
   lastScored: G => { const s = Game.S(G); if (['vote', 'voteres', 'reveal', 'credits', 'end'].includes(s.phase)) return Game.N(G) - 1; return s.phase === 'grading' || s.phase === 'board' ? s.q : s.q - 1; },
   table(G, upto) {
@@ -334,14 +339,13 @@ const Game = {
   stats(G) {
     const ps = Game.players(G), last = Game.N(G) - 1; if (!ps.length || last < 0) return null;
     const best = f => ps.map(([id, p]) => ({ id, name: p.name, p, v: f(id) })).sort((a, b) => b.v - a.v)[0];
-    const threes = best(id => { let c = 0; for (let i = 0; i <= last; i++) if (Game.mark(G, i, id) === 3) c++; return c; });
+    const threes = best(id => { let c = 0; for (let i = 0; i <= last; i++) if ((Game.mark(G, i, id) || 0) >= Game.qmax(G, i)) c++; return c; });
     const streak = best(id => { let b = 0, c = 0; for (let i = 0; i <= last; i++) { if ((Game.mark(G, i, id) || 0) > 0) { c++; b = Math.max(b, c); } else c = 0; } return b; });
     const rankAt = q => { const r = ps.map(([id]) => { let c = 0; for (let i = 0; i <= q; i++) c += Game.pts(G, i, id); return { id, c }; }).sort((a, b) => b.c - a.c); const m = {}; r.forEach((x, i) => m[x.id] = i + 1); return m; };
     const r1 = rankAt(Math.floor(last / 2)), r2 = rankAt(last), climb = best(id => r1[id] - r2[id]);
     const jb = best(id => { let s = 0; const jj = (G.jokers && G.jokers[id]) || {}; Object.keys(jj).forEach(i => { if (jj[i]) s += (Game.mark(G, +i, id) || 0); }); return s; });
-    const qs = []; for (let i = 0; i <= last; i++) { const v = ps.map(([id]) => Game.mark(G, i, id) || 0); qs.push({ i, avg: v.reduce((a, b) => a + b, 0) / v.length }); } qs.sort((a, b) => a.avg - b.avg);
-    let total = 0, answers = 0; ps.forEach(([id]) => { for (let i = 0; i <= last; i++) { total += Game.pts(G, i, id); if (Game.ans(G, i, id) != null) answers++; } });
-    const maxp = ps.length * (last + 1) * 3;
+    const qs = []; for (let i = 0; i <= last; i++) { const v = ps.map(([id]) => Game.mark(G, i, id) || 0); qs.push({ i, avg: v.reduce((a, b) => a + b, 0) / v.length }); } const rel = x => x.avg / Game.qmax(G, x.i); qs.sort((a, b) => rel(a) - rel(b));
+    let total = 0, answers = 0, maxp = 0; ps.forEach(([id]) => { for (let i = 0; i <= last; i++) { total += Game.pts(G, i, id); maxp += Game.qmax(G, i) * (Game.jok(G, id, i) ? 2 : 1); if (Game.ans(G, i, id) != null) answers++; } });
     return { threes, streak, climb, jb, hard: qs[0], easy: qs[qs.length - 1], total, answers, maxp };
   },
   series(G) { const N = Game.N(G); return Game.players(G).map(([id, p]) => { let c = 0; const pts = [0]; for (let i = 0; i < N; i++) { c += Game.pts(G, i, id); pts.push(c); } return { name: p.name, pts }; }); }

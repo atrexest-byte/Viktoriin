@@ -17,7 +17,7 @@ async function startPult(root) {
   /* hääled, avamised */
   const top = () => Act.voteTop();
   /* ruudud: kohalik valik, mis saadetakse kohe teele (vajutused koondatakse) */
-  let tOpen = null, tKey = '', tT = null;
+  let tOpen = null, tKey = '', tT = null, sharpT = 0;
   const tState = () => { const s = S(), k = code + ':' + s.q + ':' + (s.at || 0); if (k !== tKey) { tKey = k; tOpen = new Set(s.to || []); } return tOpen; };
   const tPush = () => { clearTimeout(tT); tT = setTimeout(() => Act.tiles([...tOpen].sort((a, b) => a - b)), 250); };
   const tilesHTML = () => { const s = S(), z = Z && Z.qs[s.q]; if (!z || !z.tg) return ''; const [C, R] = z.tg, N = C * R, op = tState(), src = MEDIA[z.img] && MEDIA[z.img].tv, l = tileLevel(op.size, N);
@@ -142,7 +142,7 @@ async function startPult(root) {
       DB.push(p('msgs'), { to: msgAll ? 'all' : ids, x, t: now() }).then(() => { tx.value = ''; say('Sõnum saadetud ✉️'); if (navigator.vibrate) navigator.vibrate(15); }); return; }
     if (d.merge) { const [a, b] = d.merge.split(','); Act.merge(a, b).then(() => say('Ühendatud: vastused ja punktid on nüüd ühe nime all.')); return; }
     const A = {
-      start: () => Act.start(), tilesall: () => { const z = Z && Z.qs[S().q]; if (!z || !z.tg) return; const op = tState(); for (let i = 0; i < z.tg[0] * z.tg[1]; i++) op.add(i); const el = app.querySelector('[data-slot=blurc]'); if (el) el._h = null; patch(); tPush(); }, sharpen: () => { Act.sharpen(); if (navigator.vibrate) navigator.vibrate(10); }, lock: () => { if (Act.justStarted()) { say('Küsimus algas just. Kui tahad tõesti lukustada, vajuta mõne sekundi pärast uuesti.'); return; } Act.lock(); }, board: () => Act.board(), reopen: () => { if (confirm('Avad selle küsimuse vastamise uuesti? Antud vastused jäävad alles ja aeg algab otsast.')) Act.reopen(); }, hold: () => Act.hold(), add30: () => Act.add30(), next: () => Act.next(),
+      start: () => Act.start(), tilesall: () => { const z = Z && Z.qs[S().q]; if (!z || !z.tg) return; const op = tState(); for (let i = 0; i < z.tg[0] * z.tg[1]; i++) op.add(i); const el = app.querySelector('[data-slot=blurc]'); if (el) el._h = null; patch(); tPush(); }, sharpen: () => { if (Date.now() - (sharpT || 0) < 350) return; sharpT = Date.now(); Act.sharpen(); if (navigator.vibrate) navigator.vibrate(10); }, lock: () => { if (Act.justStarted()) { say('Küsimus algas just. Kui tahad tõesti lukustada, vajuta mõne sekundi pärast uuesti.'); return; } Act.lock(); }, board: () => Act.board(), reopen: () => { if (confirm('Avad selle küsimuse vastamise uuesti? Antud vastused jäävad alles ja aeg algab otsast.')) Act.reopen(); }, hold: () => Act.hold(), add30: () => Act.add30(), next: () => Act.next(),
       pause: () => { sub = 'pz'; render(); }, pzgo: () => { Act.pause(pauseFromForm(pzSt, G)); sub = null; render(); }, unpause: () => Act.unpause(),
       mute: () => DB.set(p('ctl/mute'), !(G.ctl && G.ctl.mute)),
       vpause: () => Act.vid(S().vid && S().vid.s === 'pause' ? 'play' : 'pause'), vrestart: () => Act.vid('restart'), vdone: () => Act.vidDone(),
@@ -160,7 +160,7 @@ async function startPult(root) {
     if (!c) { render(); return; }
     unsub = DB.on('games/' + c, async v => {
       const first = G === undefined; G = v; Act.G = v;
-      if (first && G && G.meta) { Z = await Lib.quiz(G.meta.quiz); Act.Z = Z; }
+      if (first && G && G.meta) { Z = await Lib.gameQuiz(c, G.meta.quiz); Act.Z = Z; }
       render();
     });
   }
