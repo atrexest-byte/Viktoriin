@@ -2,6 +2,8 @@
 /* Lõplik mälumäng: lisatakse raamatukokku üks kord, olemasolevaid mänge ei muudeta.
    sv = versioon. Kui mäng on vanema versiooniga juba olemas, lisatakse selle lõppu ainult küsimused alates numbrist SEED_ADD. */
 const SEED_ADD = 17;
+/* sõnastuse parandused juba lisatud mängus: [vana, uus]; muudetakse ainult siis, kui tekst on endiselt vana */
+const SEED_FIX = [['Maailma suurim kruiisilaev Icon of the Seas', 'Icon of the Seas']];
 const SEED_QUIZ = {
  "id": "vaskna2026l",
  "title": "Mälumäng Vaskna talus 2026",
@@ -13,7 +15,7 @@ const SEED_QUIZ = {
  "pub": 75,
  "snd": true,
  "host": "",
- "sv": 2,
+ "sv": 3,
  "qs": [
   {
    "q": "Eestis on trükitud tilluke eestikeelne raamat, milles on kokku vaid 78 sõna. Need 78 sõna oskab aga peaaegu iga eestlane peast. Mis tekst on raamatus?",
@@ -125,7 +127,7 @@ const SEED_QUIZ = {
   },
   {
    "q": "Järjestage järgmised objektid pikkuse või kõrguse järgi alates väikseimast:",
-   "a": "Tallinki reisilaev Megastar (212 m) → Titanic (269 m) → Eiffeli torn (koos antenniga) (330 m) → Maailma suurim kruiisilaev Icon of the Seas (365 m)",
+   "a": "Tallinki reisilaev Megastar (212 m) → Titanic (269 m) → Eiffeli torn (koos antenniga) (330 m) → Icon of the Seas (365 m)",
    "e": "Titanic oli üle 50 meetri pikem kui Tallinna–Helsingi liini suur kiirlaev, kuid tänapäeva suurim kruiisilaev on omakorda pikem kui Eiffeli torn on kõrge.",
    "ord": [
     {
@@ -141,7 +143,7 @@ const SEED_QUIZ = {
      "y": "330 m"
     },
     {
-     "t": "Maailma suurim kruiisilaev Icon of the Seas",
+     "t": "Icon of the Seas",
      "y": "365 m"
     }
    ]

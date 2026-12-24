@@ -21,7 +21,9 @@ const Lib = {
   save(z) { z.edited = Date.now(); return DB.set(`${LIB}/quizzes/${z.id}`, clean(z)); },
   /* failis olev mäng lisatakse, kui seda raamatukogus veel pole; seaded võetakse eelmisest versioonist, muid mänge ei puututa */
   async ensureSeed() { const all = await Lib.all(), id = SEED_QUIZ.id, had = all[id];
-    if (had) { if ((had.sv || 1) >= SEED_QUIZ.sv) return all; const t = x => norm(x.q); had.sv = SEED_QUIZ.sv; had.qs = had.qs.concat(normQuiz(clean(SEED_QUIZ)).qs.slice(SEED_ADD).filter(n => !had.qs.some(q => t(q) === t(n)))); await Lib.save(had); return all; }
+    if (had) { if ((had.sv || 1) >= SEED_QUIZ.sv) return all; const t = x => norm(x.q), v = had.sv || 1; had.sv = SEED_QUIZ.sv;
+      had.qs.forEach(q => { if (isOrd(q)) SEED_FIX.forEach(([a, b]) => q.ord.forEach(o => { if (o.t === a) { o.t = b; q.a = ordA(q); } })); });
+      if (v < 2) had.qs = had.qs.concat(normQuiz(clean(SEED_QUIZ)).qs.slice(SEED_ADD).filter(n => !had.qs.some(q => t(q) === t(n)))); await Lib.save(had); return all; }
     const { id: _i, qs: _q, edited: _e, ...set } = all.vaskna2026 || {}; const z = normQuiz(clean({ ...SEED_QUIZ, ...set, id, qs: SEED_QUIZ.qs })); await Lib.save(z); return { ...all, [id]: z }; },
   /* mängu enda koopia küsimustest: teler ja pult kasutavad seda, et redaktoris tehtud muudatused käimasolevat mängu segi ei ajaks */
   async gameQuiz(code, id) { const v = await DB.get(`${LIB}/play/${code}`).catch(() => null); if (v) return normQuiz(v); const z = await Lib.quiz(id); if (z) z.qs = z.qs.filter(q => q.q.trim()); return z; },
