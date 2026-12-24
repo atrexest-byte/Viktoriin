@@ -39,7 +39,7 @@ const SS = DEMO ? {
 } : LS;
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
 const qsize = t => t.length < 130 ? 'qs1' : t.length < 230 ? 'qs2' : t.length < 360 ? 'qs3' : 'qs4';
-const mainAns = a => String(a || '').replace(/\s*\(.*\)\s*$/, '').trim();
+const mainAns = a => String(a || '').split(' → ').map(x => x.replace(/\s*\(.*\)\s*$/, '').trim()).join(' → '); /* järjestuses eemaldatakse sulud iga asja juurest eraldi */
 async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 
 /* ---------- andmebaas ---------- */

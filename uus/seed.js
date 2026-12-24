@@ -1,5 +1,7 @@
 'use strict';
-/* Lõplik mälumäng (17 küsimust): lisatakse raamatukokku üks kord, olemasolevaid mänge ei muudeta */
+/* Lõplik mälumäng: lisatakse raamatukokku üks kord, olemasolevaid mänge ei muudeta.
+   sv = versioon. Kui mäng on vanema versiooniga juba olemas, lisatakse selle lõppu ainult küsimused alates numbrist SEED_ADD. */
+const SEED_ADD = 17;
 const SEED_QUIZ = {
  "id": "vaskna2026l",
  "title": "Mälumäng Vaskna talus 2026",
@@ -11,6 +13,7 @@ const SEED_QUIZ = {
  "pub": 75,
  "snd": true,
  "host": "",
+ "sv": 2,
  "qs": [
   {
    "q": "Eestis on trükitud tilluke eestikeelne raamat, milles on kokku vaid 78 sõna. Need 78 sõna oskab aga peaaegu iga eestlane peast. Mis tekst on raamatus?",
@@ -96,6 +99,52 @@ const SEED_QUIZ = {
    "q": "Kolmas Harry Potteri raamat pandi 1999. aastal Ühendkuningriigis müüki alles pärastlõunal, kell 15.45. Miks?",
    "a": "Et lapsed ei jääks raamatu pärast koolist ära",
    "e": "Kirjastus Bloomsbury palus raamatupoodidel alustada „Harry Potter ja Azkabani vang“ müüki 8. juulil 1999 alles pärast koolipäeva lõppu, et vältida õpilaste massilist puudumist."
+  },
+  {
+   "q": "Järjestage järgmised objektid pikkuse järgi alates lühimast:",
+   "a": "La Manche'i väina tunnel (Eurotunnel) (50,5 km) → Panama kanal (82 km) → Võhandu jõgi (162 km) → Suessi kanal (193 km)",
+   "e": "Eesti pikim täielikult meie territooriumil voolav jõgi Võhandu on ligi kaks korda pikem kui Panama kanal ja üle kolme korra pikem kui Inglismaad ja Prantsusmaad ühendav merealune tunnel.",
+   "ord": [
+    {
+     "t": "La Manche'i väina tunnel (Eurotunnel)",
+     "y": "50,5 km"
+    },
+    {
+     "t": "Panama kanal",
+     "y": "82 km"
+    },
+    {
+     "t": "Võhandu jõgi",
+     "y": "162 km"
+    },
+    {
+     "t": "Suessi kanal",
+     "y": "193 km"
+    }
+   ]
+  },
+  {
+   "q": "Järjestage järgmised objektid pikkuse või kõrguse järgi alates väikseimast:",
+   "a": "Tallinki reisilaev Megastar (212 m) → Titanic (269 m) → Eiffeli torn (koos antenniga) (330 m) → Maailma suurim kruiisilaev Icon of the Seas (365 m)",
+   "e": "Titanic oli üle 50 meetri pikem kui Tallinna–Helsingi liini suur kiirlaev, kuid tänapäeva suurim kruiisilaev on omakorda pikem kui Eiffeli torn on kõrge.",
+   "ord": [
+    {
+     "t": "Tallinki reisilaev Megastar",
+     "y": "212 m"
+    },
+    {
+     "t": "Titanic",
+     "y": "269 m"
+    },
+    {
+     "t": "Eiffeli torn (koos antenniga)",
+     "y": "330 m"
+    },
+    {
+     "t": "Maailma suurim kruiisilaev Icon of the Seas",
+     "y": "365 m"
+    }
+   ]
   }
  ]
 };
