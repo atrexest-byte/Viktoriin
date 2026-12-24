@@ -109,10 +109,6 @@ textarea.in{resize:vertical;min-height:3.2em;line-height:1.4}
 .mq{font-family:"Playfair Display",Georgia,serif;font-weight:500;line-height:1.2;flex:1;display:flex;flex-direction:column;justify-content:center;gap:.6em}
 .mq .hint{font-family:Figtree,sans-serif;font-size:.45em;color:var(--gold)}
 .mtv .qs1{font-size:4.2em}.mtv .qs2{font-size:3.4em}.mtv .qs3{font-size:2.8em}.mtv .qs4{font-size:2.35em}
-.mtv .qimg .qs1{font-size:3.2em}.mtv .qimg .qs2{font-size:2.7em}.mtv .qimg .qs3{font-size:2.2em}.mtv .qimg .qs4{font-size:1.9em}
-.qimg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:3cqw;align-items:center;flex:1;min-height:0}
-.qimg svg{width:100%;height:auto;max-height:34cqw;border-radius:1.2cqw;background:#fff}
-.qimg img{width:100%;height:34cqw;object-fit:contain;border-radius:1.2cqw}
 .mph{width:250px;max-width:100%;height:440px;border-radius:26px;border:7px solid #050807;background:radial-gradient(110% 70% at 50% 0%,#1a3a30 0%,var(--bg) 70%);overflow:hidden;padding:14px 12px;display:flex;flex-direction:column;gap:10px;font-size:13px;margin:0 auto}
 .mph .pq{font:500 16px/1.25 "Playfair Display",Georgia,serif}
 .mph svg.illu{width:100%;border-radius:10px;max-height:120px;background:#fff}
@@ -700,9 +696,7 @@ body.tv{overflow:hidden}
 .pultmode .tbk:hover,.pultmode .tbk:focus-within{opacity:1}
 .tvfull .mq{gap:.5em}
 .tvfull .mq.qs1{font-size:3.1em}.tvfull .mq.qs2{font-size:2.6em}.tvfull .mq.qs3{font-size:2.15em}.tvfull .mq.qs4{font-size:1.8em}
-.tvfull .qimg .mq.qs1{font-size:2.4em}.tvfull .qimg .mq.qs2{font-size:2.05em}.tvfull .qimg .mq.qs3{font-size:1.75em}.tvfull .qimg .mq.qs4{font-size:1.5em}
 .tvfull .mq .hint{font-size:.42em}
-.tvfull .qimg img{height:auto;max-height:36cqw;background:rgba(0,0,0,.2)}
 .ttimer{width:4.4em;height:4.4em;border-radius:50%;border:.25em solid var(--acc);display:grid;place-items:center;font:700 1.9em Figtree,sans-serif;flex:none}
 .ttimer.low{background:var(--acc)}
 .ttimer.held{border-color:var(--gold);color:var(--gold)}
@@ -730,7 +724,6 @@ body.tv{overflow:hidden}
 .secbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;text-align:center}
 .secbox .e{font-size:3em;line-height:1}
 .secbox b{font:400 1.8em "Playfair Display",Georgia,serif}
-.lkhead .ok2 img{width:100%;max-height:13cqw;object-fit:contain;border-radius:.6em;margin-top:.5em;background:rgba(0,0,0,.2)}
 .acard .bk{display:flex;gap:.25em;grid-column:1/-1;justify-content:flex-end}
 .acard .bk button{all:unset;cursor:pointer;width:2em;height:1.6em;border-radius:.4em;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--muted);font-size:.85em}
 .acard .bk button.on{background:var(--acc2);color:#062514;border-color:var(--acc2)}
@@ -934,49 +927,15 @@ img[data-mid]:not([src]){visibility:hidden}
 /* ---------- hägune pildiküsimus ---------- */
 .blurw{position:relative;min-width:0}
 .blurw img{display:block;width:100%;background:#000;transition:opacity .4s}
-.qblur{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
-.qblur .blurw img{height:min(27cqw,50vh);object-fit:contain;border-radius:1.2cqw}
-.qblur .blurw img.sharp{object-fit:contain}
 .bdots{position:absolute;left:.6em;bottom:.6em;background:rgba(0,0,0,.62);color:var(--gold);padding:.25em .7em;border-radius:99px;display:flex;gap:.35em;align-items:center;font-size:.95em;flex-wrap:wrap}
 .bdots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.28);display:inline-block}.bdots i.on{background:var(--gold)}
 .bdots b{font-weight:600;color:var(--ink);font-size:.85em}
-.phone .blurw .pimg{max-height:46vh;object-fit:contain}
-.phone .blurw .pimg.sharp{object-fit:contain}
 .phone .bdots{position:static;margin-top:6px;border-radius:10px;font-size:13px}
 .blurc{display:grid;gap:8px;margin:8px 0}
 .blurc .bdots{position:static;justify-self:start;font-size:14px}
 .blurc button{min-height:58px;font-size:18px;background:var(--gold);color:#2a1c00;border:0;border-radius:12px;font-weight:800;width:100%}
 .blurc button:disabled{opacity:.5}
 .ga .ps i.wide{flex:3}
-/* hägune pilt teleris: suur parem veerg */
-.qbl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:2.5cqw}
-.qbl-l{display:flex;flex-direction:column;justify-content:space-between;gap:1.2em;min-height:0;min-width:0}
-.qbl-l .mq{flex:1;display:flex;flex-direction:column;justify-content:center}
-.qbl .mq.qs1{font-size:2.4em}.qbl .mq.qs2{font-size:2.05em}.qbl .mq.qs3{font-size:1.75em}.qbl .mq.qs4{font-size:1.5em}
-.qbl .blurw{min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
-.qbl .blurw img{width:100%;height:100%;object-fit:contain;background:transparent;border-radius:1.2cqw}
-.qbl .bdots{font-size:1.1em}
-.qbl .pst{display:flex;flex-wrap:wrap;gap:.5em}
-.qbl .pst span{font-size:1em}
-.qbl .miniqr,.qbl .miniqr .qrb{flex:none}.qbl .trow.end{gap:1.2em}
-/* hägune pilt: pilt võimalikult suur, tekst väiksem (teler ja telefon) */
-.qbl{grid-template-columns:minmax(0,.62fr) minmax(0,2fr);gap:2cqw}
-.qbl .mq.qs1{font-size:1.55em}.qbl .mq.qs2{font-size:1.35em}.qbl .mq.qs3{font-size:1.2em}.qbl .mq.qs4{font-size:1.05em}
-.qbl .mq .hint{font-size:.75em}
-.qbl .pst span{font-size:.85em;padding:.25em .7em}
-.qbl .acnt{font-size:.85em}
-.qbl .tact{font-size:.9em}
-.phone .pq.pqbl{font-size:15px;line-height:1.35;margin-bottom:4px}
-.phone .blurw{margin:0 -8px}
-.phone .blurw .pimg{max-height:68vh;width:100%;border-radius:10px}
-.qbl{margin-top:0}
-.tvfull .in2:has(> .qbl){gap:0}
-.qbl-l>.trow:first-child{flex-wrap:wrap;gap:.6em}
-.qbl-l .ttimer{font-size:.95em}
-.qbl .trow.end{flex-wrap:wrap;align-items:center;gap:.8em}
-.qbl .acnt{white-space:nowrap}
-.qbl .miniqr span{display:none}
-.qbl .bdots{left:50%;transform:translateX(-50%);bottom:1em}
 /* ruudud puldis */
 .tpick{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#000}
 .tpick img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
@@ -1006,7 +965,36 @@ img[data-mid]:not([src]){visibility:hidden}
 .ordb .n{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);color:#2a1c00;font-weight:800}
 .ordb.on{border-color:var(--gold)}.ordb.on .n{background:var(--gold);border:0}
 .ordbt{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
-/* reastamine koos pildiga: tekst ja asjad vasakul, pilt paremal */
-.tvfull .qimgo .qimgl{display:grid;gap:.7em;align-content:center;min-width:0}.tvfull .qimgo .ordtv{grid-template-columns:1fr;font-size:1.12em;gap:.4em}.tvfull .qimgo .ordtv span{padding:.35em .7em}
-/* „Teravamaks“ teleris */
+/* ---------- pildiküsimused: pilt võimalikult suur (teler, redaktori eelvaade, telefon) ----------
+   --ar pildi külgede suhe, --pw suurim lubatud laius (fitPic vähendab seda ainult siis, kui tekst muidu ei mahu), --qf küsimuse teksti suurendus */
+.tvfull{--H:100vh}.mtv{--H:55cqw}
+.tvfull .in2:has(> .qbl),.mtv .in2:has(> .qbl){padding:1.2cqw 1.4cqw 1.2cqw 2cqw;gap:0;font-size:1.2cqw}
+.qbl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:1.8cqw}
+.qbl .blurw{align-self:center;width:min(var(--pw,76cqw),calc((var(--H) - 2.4cqw)*var(--ar,1.5)))}
+.qbl .blurw img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1.5);object-fit:contain;background:transparent;border-radius:.8cqw}
+.qbl-l{display:flex;flex-direction:column;justify-content:space-between;gap:1em;min-height:0;min-width:0;padding:1cqw 0}
+.qbl-l.tight{font-size:.82em}
+.qbl-l>.trow:first-child{flex-wrap:wrap;gap:.6em}
+.qbl-l>.mq{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.qbl-l .mq.qs1{font-size:calc(1.55em*var(--qf,1))}.qbl-l .mq.qs2{font-size:calc(1.35em*var(--qf,1))}.qbl-l .mq.qs3{font-size:calc(1.2em*var(--qf,1))}.qbl-l .mq.qs4{font-size:calc(1.05em*var(--qf,1))}
+.qbl-l .mq .hint{font-size:.75em}
+.qbl-l .ttimer{font-size:.95em}
+.qbl-l .pst{display:flex;flex-wrap:wrap;gap:.45em}.qbl-l .pst span{font-size:.85em;padding:.25em .7em}
+.qbl-l .acnt{font-size:.85em;white-space:nowrap}
+.qbl-l .tact{font-size:.9em}
+.qbl-l .trow.end{flex-wrap:wrap;align-items:center;gap:.8em}
+.qbl-l .miniqr,.qbl-l .miniqr .qrb{flex:none}.qbl-l .miniqr span{display:none}
+.qbl .bdots{font-size:1.1em;left:50%;transform:translateX(-50%);bottom:.8em}
 .qbl #sharpb{width:100%;justify-content:center;font-size:1.05em;padding:.6em .8em}
+.qbl-l .qimgl{flex:1 0 auto;display:grid;gap:.7em;align-content:center;min-width:0}
+.qbl-l .ordtv{grid-template-columns:1fr;font-size:1.12em;gap:.4em}.qbl-l .ordtv span{padding:.35em .7em}
+/* hindamine: pilt jääb suurelt paremale, küsimus, vastus ja mängijad vasakul */
+.qblg .lkhead{grid-template-columns:minmax(0,1fr);gap:.6em}.qblg .lkhead .qq{font-size:1.15em}
+.qblg .one,.tvfull .qblg .one.manyp{grid-template-columns:minmax(0,1fr)}
+.qblg .agrid,.qblg .agrid.many{grid-template-columns:repeat(auto-fill,minmax(13em,1fr))}
+/* telefon: pilt servast servani */
+.phone .pq.pqbl{font-size:15px;line-height:1.35;margin-bottom:4px}
+.phone .blurw{margin:0 -8px}
+.phone .blurw .pimg{max-height:70vh;width:100%;object-fit:contain;border-radius:10px;background:transparent}
+.mph .pvpic img{max-height:none}
+.mph .pvpic{margin:0 -6px;flex:none}

@@ -172,6 +172,18 @@ function blurSync(root, s, size) {
   root.querySelectorAll('img[data-blur]').forEach(async im => { const id = s.bm; if (!id || im.dataset.cur === id) return; im.dataset.cur = id;
     const u = await getMedia(id, size) || await getMedia(id, 'tv'); if (u && im.dataset.cur === id) { im.src = u; im.classList.toggle('sharp', (s.bl || 1) >= 5); } });
 }
+/* pilt teleris nii suureks kui võimalik: kõigepealt suurim laius, seda vähendatakse ainult siis, kui tekst muidu ei mahu;
+   kui teksti kõrvale jääb ruumi (püstine pilt), läheb küsimuse tekst suuremaks */
+function fitPic(root, sig = '') {
+  const b = root.querySelector('.qbl'), l = b && b.querySelector('.qbl-l'), im = b && b.querySelector('.blurw img'); if (!l || !b.clientWidth) return;
+  if (im.naturalWidth) b.style.setProperty('--ar', (im.naturalWidth / im.naturalHeight).toFixed(4));
+  const k = [sig, b.clientWidth, innerHeight, b.style.getPropertyValue('--ar'), l.querySelectorAll('*').length].join('|'); if (b._fit === k) return; b._fit = k;
+  const over = () => l.scrollHeight > l.clientHeight + 1 || l.scrollWidth > l.clientWidth + 1 || [...l.querySelectorAll('.mq,.agrid,.trow,.tact,.ordtv span')].some(e => e.scrollWidth > e.clientWidth + 1 || e.classList.contains('agrid') && e.scrollHeight > e.clientHeight + 1);
+  const max = +(b.dataset.max || 76), min = +(b.dataset.min || 40), mid = Math.max(min, max - 14), set = (w, t, f) => { b.style.setProperty('--pw', w + 'cqw'); l.classList.toggle('tight', t); b.style.setProperty('--qf', f); };
+  let t = false, w = max; set(w, t, 1); while (over() && w > mid) set(w -= 2, t, 1);
+  if (over()) { t = true; w = max; set(w, t, 1); while (over() && w > min) set(w -= 2, t, 1); }
+  if (!t) for (const f of [2, 1.8, 1.6, 1.4, 1.2, 1]) { set(w, t, f); if (!over()) break; }
+}
 const blurDots = s => { const l = s.bl || 1; if (s.tn) return `🟩 ${(s.to || []).length}/${s.tn} ruutu lahti`; return (s.bz ? '🔎 ' : '🔍 ') + [1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('') + ` ${l}/5`; };
 /* ---------- ruudud: saatejuht avab puldist ise ----------
    Pult paneb pildi kokku nii, et ainult avatud ruudud on näha, ja saadab selle ühe failina.

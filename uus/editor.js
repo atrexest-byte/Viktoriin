@@ -76,12 +76,14 @@ async function startEditor(root) {
     return `<b style="color:var(--acc2)">✓ Video kontrollitud, mängib teleris</b> · ${play}`; };
   function ytCheck(q) { const id = ytId(q.yt); if (!id || ytChk[id]) return; ytChk[id] = 'wait'; checkYT(id).then(r => { ytChk[id] = r; const y = app.querySelector('[data-ytinfo]'); const cq = Z() && Z().qs[sel]; if (y && cq && ytId(cq.yt) === id) y.innerHTML = ytInfo(cq); }); }
   const imgHTML = (q, sz = 'tv') => q.img ? `<img data-mid="${esc(q.img)}" data-sz="${sz}" alt="Küsimuse pilt">` : '';
+  /* eelvaates sama pilt, mida mängija alguses näeb */
+  const pvImg = (q, sz) => LVP.includes(q.pos) && q.bl ? imgHTML({ img: q.bl[0] }) : imgHTML(q, sz);
   function pvHTML(q, i) {
     const z = Z();
     if (pvMode === 'tv' && q.yt) return `<div class="mtv tset ${tc(z)}"><div class="in2" style="gap:1.4cqw"><div class="vtop"><span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span><p>${esc(q.q)}</p></div>${VID(q)}</div></div>`;
-    if (pvMode === 'tv') { const im = q.img && (q.pos === 'q' || q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom'); return `<div class="mtv tset ${tc(z)}"><div class="in2"><span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span>${im ? `<div class="qimg"><div class="mq ${qsize(q.q)}">${esc(q.q)}</div>${imgHTML((q.pos === 'blur' || q.pos === 'tiles' || q.pos === 'zoom') && q.bl ? { img: q.bl[0] } : q)}</div>` : `<div class="mq ${qsize(q.q)}">${esc(q.q)}${q.h ? `<span class="hint"><b>Vihje:</b> ${esc(q.h)}</span>` : ''}</div>`}</div></div>`; }
-    if (pvMode === 'phone') return `<div class="mph tset ${tc(z)}"><span class="tg" style="font-size:11px">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span><p class="pq" style="font-size:16px">${esc(q.q)}</p>${q.yt ? '<p class="hint" style="color:var(--ink)">🎬 Vaata telerit, seal mängib video</p>' : ''}${q.img && q.pos === 'q' ? imgHTML(q, 'ph') : ''}${q.h ? `<p class="hint"><b>Vihje:</b> ${esc(q.h)}</p>` : ''}${z.jok ? '<div class="jk">🎄 Kasuta jokkerit sellel küsimusel</div>' : ''}<div class="box"><b>Sinu vastus</b><div class="ta"></div><div class="btn">Saada vastus</div></div></div>`;
-    return `<div class="mph tset ${tc(z)}" style="height:auto;min-height:300px"><div class="box" style="text-align:center"><span class="note">Õige vastus</span><b style="font:600 18px 'Playfair Display',serif;color:var(--acc2)">${esc(q.a)}</b></div>${q.e || q.img && q.pos === 'expl' ? `<div class="box">${q.img && q.pos === 'expl' ? imgHTML(q, 'ph') : ''}${q.e ? `<p style="font-size:13px">${esc(q.e)}</p>` : ''}</div>` : '<p class="note" style="text-align:center">Selgitust pole lisatud.</p>'}</div>`;
+    if (pvMode === 'tv') { const im = q.img && q.pos !== 'expl'; return `<div class="mtv tset ${tc(z)}"><div class="in2">${im ? `<div class="qbl"${isOrd(q) ? ' data-max="60"' : ''}><div class="qbl-l"><div class="trow"><span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span></div><div class="mq ${qsize(q.q)}">${esc(q.q)}${q.h ? `<span class="hint"><b>Vihje:</b> ${esc(q.h)}</span>` : ''}</div><div></div></div><div class="blurw">${pvImg(q)}</div></div>` : `<span class="tg">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span>`}${im ? '' : `<div class="mq ${qsize(q.q)}">${esc(q.q)}${q.h ? `<span class="hint"><b>Vihje:</b> ${esc(q.h)}</span>` : ''}</div>`}</div></div>`; }
+    if (pvMode === 'phone') return `<div class="mph tset ${tc(z)}"><span class="tg" style="font-size:11px">Küsimus <b>${i + 1}</b> / ${z.qs.length}</span><p class="pq" style="font-size:16px">${esc(q.q)}</p>${q.yt ? '<p class="hint" style="color:var(--ink)">🎬 Vaata telerit, seal mängib video</p>' : ''}${q.img && q.pos !== 'expl' ? `<div class="pvpic">${pvImg(q, 'ph')}</div>` : ''}${q.h ? `<p class="hint"><b>Vihje:</b> ${esc(q.h)}</p>` : ''}${z.jok ? '<div class="jk">🎄 Kasuta jokkerit sellel küsimusel</div>' : ''}<div class="box"><b>Sinu vastus</b><div class="ta"></div><div class="btn">Saada vastus</div></div></div>`;
+    return `<div class="mph tset ${tc(z)}" style="height:auto;min-height:300px"><div class="box" style="text-align:center"><span class="note">Õige vastus</span><b style="font:600 18px 'Playfair Display',serif;color:var(--acc2)">${esc(q.a)}</b></div>${q.e || q.img && q.pos !== 'q' ? `<div class="box">${q.img && q.pos !== 'q' ? `<div class="pvpic">${imgHTML(q, 'ph')}</div>` : ''}${q.e ? `<p style="font-size:13px">${esc(q.e)}</p>` : ''}</div>` : '<p class="note" style="text-align:center">Selgitust pole lisatud.</p>'}</div>`;
   }
   function edPanel() {
     const z = Z(), q = z.qs[sel]; if (!q) return '<div class="pnl"><p class="note">Vali vasakult küsimus.</p></div>'; const [fc, fm] = fit(q.q);
@@ -180,6 +182,7 @@ M: märkus sulle (pole kohustuslik)</pre>
     const code = await createGame(zz, test || 0); LS.set('mm-tv', code); go('tv');
   }
 
+  app.addEventListener('load', e => { const m = e.target.closest('.mtv'); if (m) fitPic(m); }, true); addEventListener('resize', () => { const m = app.querySelector('.mtv'); if (m) fitPic(m); });
   app.addEventListener('click', async e => {
     if (e.target.classList.contains('ov')) { closeOv(); return; }
     const zp = e.target.closest('.zpick');

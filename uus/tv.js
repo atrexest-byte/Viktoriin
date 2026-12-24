@@ -72,11 +72,11 @@ async function startTV(root) {
       const top = `<div class="trow">${tag(q)}<span data-slot="badge"></span>${S().endsAt ? '<div class="ttimer" data-timer></div>' : '<span class="muted" style="font-size:1.1em">Ilma ajata</span>'}</div>`,
         foot = `<div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div>`;
-      /* hägune pilt: pilt võtab parempoolse veeru kogu kõrguse, tekst ja mängijad on vasakul */
-      if (bl) return `<div class="qbl"><div class="qbl-l">${top}<div class="mq ${qsize(x.q)}">${esc(x.q)}${H}</div><div style="display:grid;gap:.8em">${bl === 3 ? foot : foot.replace('<div class="trow end">', '<div class="tbk"><button class="tact gold" id="sharpb"></button></div><div class="trow end">').replace('tact gold" id="lockb"', 'tact ghost" id="lockb"')}</div></div><div class="blurw"><img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span></div></div>`;
       const ot = G.qs[q] && G.qs[q].ot, ordl = ot ? `<div class="ordtv">${ot.map((t, k) => `<span><b>${'ABCD'[k]}</b>${esc(t)}</span>`).join('')}</div><p class="ordinfo">🔢 ${ORD_INFO}</p>` : '', mq = `<div class="mq ${qsize(x.q)}${ot ? ' qord' : ''}">${esc(x.q)}${H}</div>`;
+      /* pildiga küsimus: pilt võtab parema serva nii suurelt kui mahub, tekst ja mängijad on vasakul */
+      if (bl || img) return `<div class="qbl"${ot ? ' data-max="60"' : ''}><div class="qbl-l">${top}${ot ? `<div class="qimgl">${mq}${ordl}</div>` : mq}<div style="display:grid;gap:.8em">${bl === 1 || bl === 2 ? foot.replace('<div class="trow end">', '<div class="tbk"><button class="tact gold" id="sharpb"></button></div><div class="trow end">').replace('tact gold" id="lockb"', 'tact ghost" id="lockb"') : foot}</div></div><div class="blurw">${bl ? '<img data-blur alt="Hägune pilt"><span class="bdots" data-slot="bdots"></span>' : `<img data-mid="${esc(img)}" alt="Küsimuse pilt">`}</div></div>`;
       return `${top}
-      ${img ? `<div class="qimg${ot ? ' qimgo' : ''}">${ot ? `<div class="qimgl">${mq}${ordl}</div>` : mq}<img data-mid="${esc(img)}" alt="Küsimuse pilt"></div>` : mq + ordl}
+      ${mq + ordl}
       <div style="display:grid;gap:.8em"><div class="pst" data-slot="pst" style="font-size:${Game.players(G).length > 8 ? '.8em' : '1em'}"></div>
       <div class="trow end">${miniQR()}<span class="acnt" data-slot="acount"></span><span class="ttools tbk">${S().endsAt ? '<button class="rbtn" id="ttoolsb" aria-label="Aeg">⏱</button>' : ''}<button class="tact ${S().endsAt ? 'ghost' : 'gold'}" id="lockb">${S().endsAt ? 'Lõpeta vastamine' : '🔒 Lukusta vastused'}</button></span></div></div>`; },
     video: () => { const q = S().q, x = fullQ(q);
@@ -84,11 +84,12 @@ async function startTV(root) {
       <div class="trow"><span class="acnt">⏳ Vastamise aeg algab pärast videot · <span data-slot="acount"></span></span><span data-slot="badge"></span>
       <span class="ttools tbk"><button class="rbtn" id="vpb">⏸ Peata</button><button class="rbtn" id="vrb">↺ Algusest</button><button class="tact" id="vdone">▶ Alusta vastamist</button></span></div>`; },
     grading: () => { const q = S().q, x = fullQ(q), A = (G.ans && G.ans[q]) || { a: x.a, e: x.e || '' }, np = Game.players(G).length, many = np > 8;
-      return `<div class="trow">${tag(q).replace('</span>', ' · vastused lukus 🔒</span>')}<span data-slot="badge"></span><span class="muted" data-slot="gcount" style="font-size:1.05em"></span></div>
-      <div class="lkhead"><p class="qq">${esc(x.q)}</p><div class="ok2"><span>ÕIGE VASTUS</span><b>${esc(A.a)}</b>${A.e ? `<p class="exl"><b>💬</b> ${esc(A.e)}</p>` : ''}${A.img ? `<img data-mid="${esc(A.img)}" alt="">` : ''}</div></div>
+      const pic = h => A.img ? `<div class="qbl qblg" data-max="56" data-min="30"><div class="qbl-l">${h}</div><div class="blurw"><img data-mid="${esc(A.img)}" alt=""></div></div>` : h;
+      return pic(`<div class="trow">${tag(q).replace('</span>', ' · vastused lukus 🔒</span>')}<span data-slot="badge"></span><span class="muted" data-slot="gcount" style="font-size:1.05em"></span></div>
+      <div class="lkhead"><p class="qq">${esc(x.q)}</p><div class="ok2"><span>ÕIGE VASTUS</span><b>${esc(A.a)}</b>${A.e ? `<p class="exl"><b>💬</b> ${esc(A.e)}</p>` : ''}</div></div>
       ${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}
-      <div class="one${many ? ' manyp' : ''}"><div class="agrid ${many ? 'many' : ''}${np > 12 ? ' lots' : ''}" data-cards></div><div class="lbx" data-slot="lbx"></div></div>
-      <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="reopenb">↩ Ava uuesti</button><button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="boardb">Näita seisu →</button></span></div>`; },
+      <div class="one${many ? ' manyp' : ''}"><div class="agrid ${many ? 'many' : ''}${np > 12 ? ' lots' : ''}" data-cards></div>${A.img ? '' : '<div class="lbx" data-slot="lbx"></div>'}</div>
+      <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="reopenb">↩ Ava uuesti</button><button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="boardb">Näita seisu →</button></span></div>`); },
     board: () => { const q = S().q, sec = isSecret(q), np = Game.players(G).length;
       return `<div class="trow">${tag(q)}<span data-slot="badge"></span><span class="muted" style="font-size:1.05em">Õige vastus: <b style="color:var(--ink)">${esc(mainAns((G.ans && G.ans[q] && G.ans[q].a) || fullQ(q).a))}</b></span></div>
       <div class="bdw">${sec ? `<div class="bdsec"><span class="e">🤫</span><h2 class="bh2">Seis on salajane</h2><p class="muted">${q < N() - 1 ? `Jäänud on ${N() - q - 1} küsimust. ` : 'Kõik küsimused on läbi! '}Kogupunktid ja kohad avatakse lõpus.</p><h3>${q + 1}. küsimuse punktid</h3><div class="bdg" data-slot="bdgain"></div></div>`
@@ -139,8 +140,10 @@ async function startTV(root) {
 
   function patch() {
     tin.querySelectorAll('[data-slot]').forEach(el => { const f = SLOT[el.dataset.slot]; if (!f) return; const h = f(); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
-    cards(); buttons(); hydrate(tin); blurSync(tin, S(), 'tv');
+    cards(); buttons(); hydrate(tin); blurSync(tin, S(), 'tv'); fit();
   }
+  const fit = () => fitPic(tin, key + Game.players(G).map(([, x]) => x.name).join() + pultOn());
+  tin.addEventListener('load', e => { if (e.target.closest('.blurw')) fit(); }, true); addEventListener('resize', () => G && fit()); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { const b = tin.querySelector('.qbl'); if (b && G) { b._fit = ''; fit(); } });
   /* hindamise kaardid: iga punkt ilmub eraldi */
   function cards() {
     const box = tin.querySelector('[data-cards]'); if (!box) return;
