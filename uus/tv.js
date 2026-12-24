@@ -93,7 +93,7 @@ async function startTV(root) {
     board: () => { const q = S().q, sec = isSecret(q), np = Game.players(G).length;
       return `<div class="trow">${tag(q)}<span data-slot="badge"></span><span class="muted" style="font-size:1.05em">Õige vastus: <b style="color:var(--ink)">${esc(mainAns((G.ans && G.ans[q] && G.ans[q].a) || fullQ(q).a))}</b></span></div>
       <div class="bdw">${sec ? `<div class="bdsec"><span class="e">🤫</span><h2 class="bh2">Seis on salajane</h2><p class="muted">${q < N() - 1 ? `Jäänud on ${N() - q - 1} küsimust. ` : 'Kõik küsimused on läbi! '}Kogupunktid ja kohad avatakse lõpus.</p><h3>${q + 1}. küsimuse punktid</h3><div class="bdg" data-slot="bdgain"></div></div>`
-        : `<h2 class="bh2">Seis pärast ${q + 1}. küsimust</h2>${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}<ol class="bdl${np > 8 ? ' many' : ''}" data-slot="bdl" style="${np > 8 ? `grid-template-rows:repeat(${Math.ceil(Math.min(np, 20) / 2)},auto)` : ''}"></ol>`}</div>
+        : `<h2 class="bh2">Seis pärast ${q + 1}. küsimust</h2>${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}<ol class="bdl${np > 8 ? ' many' : ''}" data-slot="bdl" style="${np > 8 ? `grid-template-rows:repeat(${Math.ceil(Math.min(np, 21) / 2)},auto)` : ''}"></ol>`}</div>
       <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="nextb">${q < N() - 1 ? 'Järgmine küsimus →' : 'Õhtu parim küsimus ⭐'}</button></span></div>`; },
     vote: () => `<div class="trow"><span class="tg">Kõik ${N()} küsimust on läbi</span><span data-slot="badge"></span><span class="ttools tbk">${tools()}</span></div>
       <div class="bqsec"><span style="font-size:4em;line-height:1">⭐</span><h2 style="font:600 4em/1.05 'Playfair Display',serif;margin:0">Õhtu parim küsimus</h2><p style="font-size:1.35em;color:var(--muted)">Vali telefonis küsimus, mis meeldis sulle kõige rohkem</p><div class="voted" data-slot="voted"></div><p style="font-size:1.4em" data-slot="vcount"></p></div>
@@ -142,7 +142,15 @@ async function startTV(root) {
     tin.querySelectorAll('[data-slot]').forEach(el => { const f = SLOT[el.dataset.slot]; if (!f) return; const h = f(); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
     cards(); buttons(); hydrate(tin); blurSync(tin, S(), 'tv'); fit();
   }
-  const fit = () => fitPic(tin, key + Game.players(G).map(([, x]) => x.name).join() + pultOn());
+  const fit = () => { fitPic(tin, key + Game.players(G).map(([, x]) => x.name).join() + pultOn()); fitAll(); };
+  /* madal brauseriaken või palju mängijaid: kui sisu ei mahu, tehakse terve vaade parajalt väiksemaks, et nupud ja viimased kohad välja ei jääks */
+  function fitAll() {
+    const set = k => { const c = tin.style; c.transform = k < 1 ? `scale(${k})` : ''; c.transformOrigin = '0 0'; c.right = c.bottom = k < 1 ? 'auto' : ''; c.width = c.height = k < 1 ? 100 / k + '%' : ''; };
+    const top = e => { let y = 0; while (e && e !== tin) { y += e.offsetTop; e = e.offsetParent; } return y; }, end = e => top(e) + e.offsetHeight;
+    const over = () => { const H = tin.clientHeight - parseFloat(getComputedStyle(tin).paddingBottom) + 2, g = tin.querySelector('.agrid'), b = tin.querySelector('.bdw'), n = tin.querySelector('.bx .pn:last-child');
+      return [...tin.querySelectorAll('.trow.end,.rvl,.bdl,.chips,.tact')].some(e => end(e) > H) || !!g && g.scrollHeight > g.clientHeight + 12 || !!b && b.firstElementChild && top(b.firstElementChild) < top(b) - 2 || !!n && end(n.lastElementChild) > end(n); };
+    let k = 1; set(1); if (tin.querySelector('.qbl,iframe,#crd')) return; while (k > .5 && over()) set(k = +(k - .04).toFixed(2));
+  }
   tin.addEventListener('load', e => { if (e.target.closest('.blurw')) fit(); }, true); addEventListener('resize', () => G && fit()); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { const b = tin.querySelector('.qbl'); if (b && G) { b._fit = ''; fit(); } });
   /* hindamise kaardid: iga punkt ilmub eraldi */
   function cards() {

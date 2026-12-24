@@ -172,6 +172,9 @@ M: märkus sulle (pole kohustuslik)</pre>
   function openQuiz(id, ed) { cur = id; sel = 0; scr = 'quiz'; openEd = !!ed; pre = clean(Z()); burst = { t: 0, act: '' }; lastSnap = 0; render(); }
   async function play(id, test) {
     const z = quizzes[id];
+    /* teises arvutis käiv päris mäng ei tohi kogemata katkeda: uus mäng viiks puldi endaga kaasa */
+    const s = liveG && liveG.meta && !liveG.meta.test && liveG.state, np = s ? Game.players(liveG).length : 0;
+    if (np && s.phase !== 'credits' && (s.phase !== 'lobby' || np > 1) && !confirm(`Praegu juba käib mäng ${live.code} (${np} mängijat). Uus mäng viib puldi endaga kaasa ja mängijad peavad uuesti liituma.\n\nKui tahad käivat mängu siin ekraanil jätkata, vajuta „Loobu“ ja siis „📺 Tee sellest teler“.\n\nKas alustan ikkagi uut mängu?`)) return;
     for (const [i, q] of z.qs.entries()) { if (!q.q.trim()) continue; /* poolikud küsimused rikuksid mängu: ütleme enne alustamist */
       if (isOrd(q)) { const t = q.ord.map(o => norm(o.t)); if (t.includes('') || new Set(t).size < t.length) { say(`Küsimus ${i + 1}: reastamisel ${t.includes('') ? 'on mõni asi kirjutamata' : 'on kaks ühesugust asja'}. Paranda see enne mängu.`, 6000); return; } }
       else if (q.img && LVP.includes(q.pos) && !lvOK(q)) { say(`Küsimus ${i + 1}: teen pilti valmis…`, 20000); await makeBlur(q); if (!lvOK(q)) { say(`Küsimuse ${i + 1} pilti ei saanud valmis teha. Kontrolli ühendust ja proovi uuesti.`, 6000); return; } await Lib.save(z); } }

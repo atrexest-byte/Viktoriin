@@ -998,3 +998,6 @@ img[data-mid]:not([src]){visibility:hidden}
 .phone .blurw .pimg{max-height:70vh;width:100%;object-fit:contain;border-radius:10px;background:transparent}
 .mph .pvpic img{max-height:none}
 .mph .pvpic{margin:0 -6px;flex:none}
+
+/* väga pikk sõna ei tohi puldi ega telefoni vaadet laiali venitada */
+.ga .nm,.ga .an,.sec b,.rl li{overflow-wrap:anywhere}
