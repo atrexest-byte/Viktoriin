@@ -387,6 +387,6 @@ const REVEAL = (() => {
     '<svg viewBox="0 0 120 70"><path d="M4 14C24 34 40 34 60 22S96 10 116 30" stroke="#2b3a33" stroke-width="2" fill="none"/>' + [[16, 25, '#e8574e'], [36, 31, '#f0c45a'], [60, 22, '#5bd6a0'], [84, 17, '#7cb7ff'], [104, 24, '#f0c45a']].map(([x, y, c], i) => `<g class="bl" style="animation-delay:${(i * .35).toFixed(2)}s"><circle cx="${x}" cy="${y + 9}" r="9" fill="${c}" opacity=".22"/><rect x="${x - 2.5}" y="${y}" width="5" height="4" rx="1" fill="#556"/><ellipse cx="${x}" cy="${y + 9}" rx="4.5" ry="6" fill="${c}"/></g>`).join('') + '</svg>'
   ];
   const style = (q, N) => Math.min(4, Math.floor(q * 5 / Math.max(1, N)));
-  const html = (i, a) => `<div class="rv2 v${i}"><div class="rv2d">${DEC[i]}</div><div class="rv2c"><small>ÕIGE VASTUS</small><span class="ansT">${esc(a)}</span></div></div>`;
+  const html = (i, a, n, e) => `<div class="rv2 v${i}"><div class="rv2d">${DEC[i]}</div><div class="rv2c"><small>ÕIGE VASTUS</small><span class="ansT">${esc(a)}</span>${e ? `<p class="rvx">${esc(e)}</p>` : ''}</div></div>`;
   return { ST, style, html };
 })();

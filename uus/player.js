@@ -54,7 +54,7 @@ async function startPlayer(root, code) {
       if (m == null) return `<p class="big">Saatejuht hindab vastuseid…</p><p class="muted">${autoQ === dkey() ? 'Vastamine lõppes. Teele läks see, mis sul kirjas oli:' : 'Sinu vastus:'}</p><div class="mine">${a ? esc(a) : '<span class="muted">vastus puudub</span>'}</div>${j ? '<p class="jinfo">🎄 Joker on sellel küsimusel: punktid ×2</p>' : ''}<p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(A.a || '')}</b></p>`;
       const v = m * (j ? 2 : 1);
       return `<p class="muted">Sellest küsimusest said</p><p class="gainv ${v ? '' : 'z'}">+${v}</p>${j ? '<p class="jinfo">🎄 Joker: punktid ×2</p>' : ''}<p class="muted">Õige vastus: <b style="color:var(--ink)">${esc(A.a || '')}</b></p>`; },
-    expl: () => { const A = (G.ans && G.ans[S().q]) || {}; if (!A.e && !A.img) return ''; return `<div class="pex"><b>💬 Selgitus</b>${A.img ? `<img data-mid="${esc(A.img)}" alt="">` : ''}${A.e ? `<span>${esc(A.e)}</span>` : ''}</div>`; },
+    expl: () => { const A = (G.ans && G.ans[S().q]) || {}; return A.img ? `<div class="pex"><img data-mid="${esc(A.img)}" alt=""></div>` : ''; /* selgitus on ainult teleris õige vastuse all */ },
     jokline: () => { if (!jmax()) return ''; const u = Game.jokUsed(G, pid), l = jmax() - u; return `<p class="jinfo">🎄 Jokkereid alles: ${l}</p>`; },
     myreveal: () => { const rows = Game.table(G), n = rows.length, r = revShown(), i = rows.findIndex(x => x.id === pid);
       if (i >= 0 && i >= n - r) { const m = rows[i]; return `<p class="muted">Sinu koht</p><p class="gainv" style="color:var(--gold)">${m.pl}.</p><p class="big">${m.s} punkti</p>${m.pl === 1 ? '<p class="big">🏆 Palju õnne!</p>' : ''}`; }

@@ -86,7 +86,7 @@ async function startTV(root) {
     grading: () => { const q = S().q, x = fullQ(q), A = (G.ans && G.ans[q]) || { a: x.a, e: x.e || '' }, np = Game.players(G).length, many = np > 8;
       const pic = h => A.img ? `<div class="qbl qblg" data-max="56" data-min="30"><div class="qbl-l">${h}</div><div class="blurw"><img data-mid="${esc(A.img)}" alt=""></div></div>` : h;
       return pic(`<div class="trow">${tag(q).replace('</span>', ' · vastused lukus 🔒</span>')}<span data-slot="badge"></span><span class="muted" data-slot="gcount" style="font-size:1.05em"></span></div>
-      <div class="lkhead"><p class="qq">${esc(x.q)}</p><div class="ok2"><span>ÕIGE VASTUS</span><b>${esc(A.a)}</b>${A.e ? `<p class="exl"><b>💬</b> ${esc(A.e)}</p>` : ''}</div></div>
+      <div class="lkhead"><p class="qq">${esc(x.q)}</p><div class="ok2"><span>ÕIGE VASTUS</span><b>${esc(A.a)}</b></div></div>
       ${q === HIDE() - 1 && HIDE() < N() ? `<p class="lastpub">🤫 Viimane avalik seis! Viimase ${N() - HIDE()} küsimuse punktid on salajased.</p>` : ''}
       <div class="one${many ? ' manyp' : ''}"><div class="agrid ${many ? 'many' : ''}${np > 12 ? ' lots' : ''}" data-cards></div>${A.img ? '' : '<div class="lbx" data-slot="lbx"></div>'}</div>
       <div class="trow end">${miniQR()}<span class="ttools tbk">${tools()}<button class="rbtn" id="reopenb">↩ Ava uuesti</button><button class="rbtn" id="pzb">⏸ Paus</button><button class="tact" id="boardb">Näita seisu →</button></span></div>`); },
@@ -171,7 +171,7 @@ async function startTV(root) {
       sl.innerHTML = m == null ? '<span class="slot"></span>' : `<span class="slot v ${m ? '' : 'z'}">${j && m ? `${m * 2}<small>×2</small>` : m}</span>`;
       c.classList.toggle('got', (m || 0) > 0);
       c.querySelectorAll('[data-bk]').forEach(b => b.classList.toggle('on', +b.dataset.v === m));
-      if (fresh && m != null) snd(j && m ? 'joker' : 'pop');
+      if (fresh && m != null && !tv.querySelector('.rvlayer')) snd(j && m ? 'joker' : 'pop');
     });
   }
   function buttons() {
@@ -209,14 +209,16 @@ async function startTV(root) {
     if (v === 'vote') snd('done');
     if (v === 'board') snd(isSecret(s.q) ? (s.q === HIDE() ? 'secret' : 'twinkle') : 'place');
   }
-  /* õige vastuse avamine (~1,5 s), siis hindamise leht */
+  /* õige vastuse avamine ja kohe selle all selgitus (ees nii kaua, et jõuab läbi lugeda), siis hindamise leht */
   function revealAnim(q) {
-    const i = REVEAL.style(q, N()), st = REVEAL.ST[i], a = mainAns((G.ans && G.ans[q] && G.ans[q].a) || fullQ(q).a) || '–';
-    const L = document.createElement('div'); L.className = 'rvlayer'; L.innerHTML = `<div class="trow">${tag(q)}</div><div class="rvs">${REVEAL.html(i, a, q + 1)}</div>`; tv.appendChild(L);
-    const rvs = L.querySelector('.rvs');
+    const i = REVEAL.style(q, N()), st = REVEAL.ST[i], A = (G.ans && G.ans[q]) || fullQ(q), a = mainAns(A.a) || '–', e = String(A.e || '').trim();
+    const L = document.createElement('div'); L.className = 'rvlayer'; L.innerHTML = `<div class="trow">${tag(q)}${e ? '<button class="rbtn tbk">Edasi →</button>' : ''}</div><div class="rvs">${REVEAL.html(i, a, q + 1, e)}</div>`; tv.appendChild(L);
+    const rvs = L.querySelector('.rvs'), card = rvs.firstElementChild, room = rvs.clientHeight;
+    if (card.offsetHeight > room) card.style.scale = (room / card.offsetHeight).toFixed(3); /* madal ekraan: kaart parajalt väiksemaks */
+    const close = () => { if (!L.isConnected || L.classList.contains('out')) return; L.classList.add('out'); if (q === HIDE() && isSecret(q)) setTimeout(() => snd('secret'), 300); setTimeout(() => L.remove(), 600); };
+    if (e) L.onclick = close;
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { rvs.classList.add('go'); if (st[1]) snd(st[1]); }, 250)));
-    setTimeout(() => { L.classList.add('out'); if (q === HIDE() && isSecret(q)) setTimeout(() => snd('secret'), 300); }, 250 + st[2] + 1500);
-    setTimeout(() => L.remove(), 250 + st[2] + 2100);
+    setTimeout(close, 250 + st[2] + (e ? Math.min(22000, 3500 + e.length * 60) : 1500));
   }
 
   /* ---------- paus ---------- */
