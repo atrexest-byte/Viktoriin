@@ -56,21 +56,24 @@ const Act = {
   S() { return Game.S(Act.G); },
   /* muudab olekut ainult siis, kui käib veel sama küsimus: vahepeal võrgust väljas olnud seade ei saa mängu tagasi kerida */
   sameQ(s, f) { return DB.txn(Act.p('state'), c => c === null ? null : c.phase === 'question' && c.q === s.q && (c.at || 0) === (s.at || 0) ? clean(f(c)) : undefined); },
-  time() { return Game.set(Act.G).time ?? 60; },
+  time0() { return Game.set(Act.G).time ?? 60; },
+  /* küsimuse aeg: puldist sellele ühele küsimusele valitud, muidu mängu tavaline aeg */
+  time(q) { return (Act.G && Act.G.tq && Act.G.tq[q]) ?? Act.time0(); },
+  setTime(q, t) { return DB.set(Act.p('tq/' + q), t === Act.time0() ? null : t); },
   /* iga käsk kehtib ainult selle seisu kohta, mida nupuvajutaja nägi: võrgust väljas olnud seadme hilinenud vajutus mängu tagasi ei keri */
   step(s, f) { const k = c => [c.phase, c.q, c.at || 0, c.rev || 0, c.bq || 0].join(); return DB.txn(Act.p('state'), c => c === null ? null : k(c) === k(s) ? clean(f(c)) : undefined); },
   /* aeglase ühendusega võib käsk tulla enne, kui küsimused on kohale jõudnud */
   async needZ() { if (!Act.Z && Act.G && Act.G.meta) Act.Z = await Lib.gameQuiz(Act.code, Act.G.meta.quiz).catch(() => null); },
   async goQ(i) {
     const s0 = Act.S(); await Act.needZ();
-    const yt = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].yt, t = Act.time();
+    const yt = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].yt, t = Act.time(i);
     if (Act.G.qs && Act.G.qs[i - 1] && Act.G.qs[i - 1].bl === 3) DB.remove(Act.tm()); /* eelmise küsimuse ruudupildid pole enam vajalikud */
     const z = Act.Z && Act.Z.qs[i], b = Act.G.qs && Act.G.qs[i] && Act.G.qs[i].bl && z && z.bl;
     return Act.step(s0, () => ({ phase: 'question', q: i, at: now(), endsAt: yt ? 0 : (t ? now() + t * 1000 + 600 : 0), vid: yt ? { s: 'wait', n: 0 } : null, bl: b ? 1 : null, bm: b ? z.bl[0] : null, to: null, tn: b && Act.G.qs[i].bl === 3 ? z.tg[0] * z.tg[1] : null, bz: b && Act.G.qs[i].bl === 2 ? 1 : null }));
   },
   start() { return Act.goQ(0); },
   vid(s) { return Act.step(Act.S(), c => !c.vid || c.vid.s === 'done' ? c : { ...c, vid: { s, n: (c.vid.n || 0) + 1 } }); },
-  vidDone() { const s = Act.S(); if (!s.vid || s.vid.s === 'done') return; const t = Act.time(); return Act.sameQ(s, c => ({ ...c, vid: { s: 'done', n: (s.vid.n || 0) + 1 }, endsAt: t ? now() + t * 1000 + 600 : 0 })); },
+  vidDone() { const s = Act.S(); if (!s.vid || s.vid.s === 'done') return; const t = Act.time(s.q); return Act.sameQ(s, c => ({ ...c, vid: { s: 'done', n: (s.vid.n || 0) + 1 }, endsAt: t ? now() + t * 1000 + 600 : 0 })); },
   hold() { const s = Act.S(); if (s.phase !== 'question' || !s.endsAt) return; if (s.hold != null) return Act.step(s, c => c.hold == null ? c : { ...c, endsAt: now() + c.hold, hold: null }); const h = Math.max(0, s.endsAt - now()); return Act.step(s, c => c.hold != null ? c : { ...c, hold: h }); },
   add30() { const s = Act.S(); if (s.phase !== 'question' || !s.endsAt) return; return Act.step(s, c => c.hold != null ? { ...c, hold: c.hold + 30000 } : { ...c, endsAt: Math.max(now(), c.endsAt || 0) + 30000 }); },
   ordMarks(i) {
@@ -95,7 +98,7 @@ const Act = {
   },
   /* kogemata lukustamise vastu: vastused alles, küsimus avatakse uuesti täis ajaga */
   async reopen() {
-    const s = Act.S(); if (s.phase !== 'grading') return; const t = Act.time();
+    const s = Act.S(); if (s.phase !== 'grading') return; const t = Act.time(s.q);
     const did = await Act.step(s, () => ({ phase: 'question', q: s.q, at: now(), endsAt: t ? now() + t * 1000 + 600 : 0, bl: s.bl || null, bm: s.bm || null, to: s.to || null, tn: s.tn || null, bz: s.bz || null }));
     if (did) await DB.remove(Act.p('ans/' + s.q));
   },
@@ -123,7 +126,7 @@ const Act = {
   voteNext() { const s = Act.S(), top = Act.voteTop(), b = s.bq || 0; if (b >= top.length) return Act.step(s, () => ({ phase: 'reveal', q: s.q, rev: 0 })); return Act.step(s, c => ({ ...c, bq: b + 1 })); },
   revealNext() { const s = Act.S(), n = Game.players(Act.G).length, r = s.rev || 0; if (r >= n) return Act.credits(); return Act.step(s, c => ({ ...c, rev: r + 1, revAt: now() })); },
   credits() { return Act.step(Act.S(), () => ({ phase: 'credits', q: Game.N(Act.G) - 1, at: now() })); },
-  restart() { DB.remove(Act.tm()); return DB.update(Act.p(), { 'meta/hallSaved': null, 'meta/run': ((Act.G.meta || {}).run || 0) + 1, rxn: null, aord: null, tm: null, alv: null, answers: null, marks: null, jokers: null, votes: null, ans: null, react: null, state: { phase: 'lobby', q: 0 } }); },
+  restart() { DB.remove(Act.tm()); return DB.update(Act.p(), { 'meta/hallSaved': null, 'meta/run': ((Act.G.meta || {}).run || 0) + 1, rxn: null, tq: null, aord: null, tm: null, alv: null, answers: null, marks: null, jokers: null, votes: null, ans: null, react: null, state: { phase: 'lobby', q: 0 } }); },
   async end() { const c = Act.code, live = await Lib.live(); await Lib.drop(c); if (live && live.code === c) await DB.remove(`${LIB}/live`); },
   /* mängijate haldus */
   rename(id, name) { return DB.set(Act.p(`players/${id}/name`), name); },

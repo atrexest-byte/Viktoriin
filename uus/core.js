@@ -25,6 +25,9 @@ const norm = s => String(s || '').toLowerCase().normalize('NFC').replace(/[^0-9a
 const sameKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const rid = n => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint32Array(n)); let s = ''; for (const x of r) s += c[x % c.length]; return s; };
 const fmt1 = x => x.toFixed(1).replace('.', ',');
+/* vastamise aja valikud: samad redaktoris ja puldis */
+const TIMES = [[45, '45 s'], [60, '1 min'], [90, '1,5 min'], [120, '2 min'], [0, 'Ilma ajata']];
+const timeLabel = t => (TIMES.find(x => x[0] === t) || [0, t + ' s'])[1];
 const pad2 = n => String(n).padStart(2, '0');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const LS = {

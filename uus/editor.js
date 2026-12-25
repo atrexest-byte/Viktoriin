@@ -132,7 +132,7 @@ async function startEditor(root) {
       <div style="display:grid;gap:6px"><span class="note">Ikoon</span><div class="ic">${Object.keys(ICONS).map(k => `<button class="tacc ${tc(z)}" aria-pressed="${z.ic === k}" data-ic="${k}" aria-label="${ICN[k]}" title="${ICN[k]}">${ICONS[k]}</button>`).join('')}${z.icimg ? `<button class="tacc ${tc(z)}" aria-pressed="${z.ic === 'oma'}" data-ic="oma" aria-label="Oma pilt"><img src="${esc(z.icimg)}" alt=""></button>` : ''}<label class="upl">📷 ${z.icimg ? 'Vaheta' : 'Oma pilt'}<input type="file" accept="image/*" data-icfile></label></div></div>
       <div style="display:grid;gap:6px"><span class="note">Nii näeb teleri avaleht välja</span><div class="mtv tset ${tc(z)}" data-lob>${lobbyMini(z)}</div></div>
     </div>
-    <div class="row"><span>Vastamise aeg</span><div class="seg" data-time>${[[45, '45 s'], [60, '1 min'], [90, '1,5 min'], [120, '2 min'], [0, 'Ilma ajata']].map(([v, t]) => `<button aria-pressed="${z.time === v}" data-v="${v}">${t}</button>`).join('')}</div></div>
+    <div class="row"><span>Vastamise aeg</span><div class="seg" data-time>${TIMES.map(([v, t]) => `<button aria-pressed="${z.time === v}" data-v="${v}">${t}</button>`).join('')}</div></div>
     <div class="row"><span>Jokkereid mängija kohta<small>Joker teeb ühe küsimuse punktid topelt</small></span><div class="seg" data-jok>${[0, 1, 2, 3, 4, 5].map(v => `<button aria-pressed="${z.jok === v}" data-v="${v}">${v}</button>`).join('')}</div></div>
     <label class="f">Avalik edetabel: <span data-pubt>${z.pub === 100 ? 'kogu mängu ajal' : `esimesed ${z.pub}% mängust (salajaseks pärast ${h}. küsimust)`}</span><input type="range" min="50" max="100" step="5" value="${z.pub}" data-pub></label>
     

@@ -10,6 +10,7 @@ async function startPult(root) {
   watchConnection('Ühendan uuesti…');
   const p = s => `games/${code}/${s}`;
   const S = () => Game.S(G), N = () => Game.N(G);
+  let ntOpen = false; const nextQ = () => S().phase === 'lobby' ? 0 : S().q + 1;
   const fq = i => (Z && Z.qs[i]) || { q: (G.qs && G.qs[i] && G.qs[i].q) || '', a: '' };
   const tagq = (t, q) => `<span class="tg" style="font-size:12px">${t} <b>${q + 1}</b> / ${N()}</span>`;
   const av = x => `<img src="${esc(Game.avatar(x))}" alt="">`;
@@ -48,6 +49,11 @@ async function startPult(root) {
     vbtn: () => { const t = top(), b = S().bq || 0; return b >= t.length ? 'Edasi lõpptulemuste juurde →' : `Ava ${t.length - b}. koht`; },
     vidst: () => { const v = S().vid || {}; return ({ wait: 'video algab', play: 'video mängib', pause: 'video peatatud', restart: 'video mängib' })[v.s] || ''; },
     vpb: () => (S().vid && S().vid.s === 'pause') ? '▶ Jätka videot' : '⏸ Peata',
+    /* järgmise küsimuse aeg: tavaliselt üks väike rida, valikud avanevad vajutades */
+    nt: () => { const q = nextQ(), t = Act.time(q), ch = t !== Act.time0(); if (q >= N()) return '';
+      return ntOpen ? `<div class="ntr">${TIMES.map(([v, l]) => `<button data-nt="${v}" data-q="${q}" aria-pressed="${v === t}">${l}</button>`).join('')}</div><span class="muted small">Kehtib ainult sellele küsimusele.</span>`
+        : `<div class="ntl${ch ? ' ch' : ''}"><span>⏱ ${timeLabel(t)}${ch ? ' · ainult see küsimus' : ''}</span><button data-nto>Muuda aega</button></div>`; },
+    nxb: () => { const q = nextQ(), t = Act.time(q); if (q >= N()) return 'Õhtu parim küsimus ⭐'; return `${q ? 'Järgmine küsimus' : 'Alusta mängu'}${t !== Act.time0() ? ' · ' + timeLabel(t).toLowerCase() : ''} →`; },
     hold: () => S().hold != null ? '▶ Aeg jookseb edasi' : '⏸ Aeg seisma',
     snd: () => (G.ctl && G.ctl.mute) ? '🔔 Heli sisse' : '🔇 Heli välja'
   };
@@ -80,16 +86,16 @@ async function startPult(root) {
   const PV = {
     load: () => '<p class="muted">Laadin…</p>',
     none: () => `<div class="pair" style="margin-top:40px"><span class="logo" style="width:56px;height:56px">${LOGO}</span><b class="big">Teleris ei käi praegu mängu</b><p class="muted">Ava teleris mäng (avalehel „▶ Mängi“). Pult leiab selle ise üles.</p><div class="rbt" style="width:100%"><button data-go="home">✏️ Avaleht ja redaktor</button></div></div>`,
-    lobby: () => `${head()}<p class="muted">Ootevaade · teleris on QR-kood</p><ul class="rl" data-slot="lobbyl"></ul><div class="rbt"><button class="main" data-a="start">Alusta mängu →</button><button data-a="pause">⏸ Paus</button></div>${menu()}`,
+    lobby: () => `${head()}<p class="muted">Ootevaade · teleris on QR-kood</p><ul class="rl" data-slot="lobbyl"></ul><div class="nx"><small>ESIMENE KÜSIMUS</small><div data-slot="nt"></div></div><div class="rbt"><button class="main" data-a="start" data-slot="nxb"></button><button data-a="pause">⏸ Paus</button></div>${menu()}`,
     question: () => { const q = S().q, x = fq(q); return `${head()}<div class="rmh">${tagq('Küsimus', q)}<span data-slot="tm"></span></div><p class="rq">${esc(x.q)}</p><div class="sec"><small>🔒 ÕIGE VASTUS, NÄED AINULT SINA</small><b>${esc(x.a)}</b>${x.n ? `<p class="muted small" style="margin-top:4px">📝 ${esc(x.n)}</p>` : ''}</div>${G.qs[q] && G.qs[q].bl ? '<div data-slot="blurc"></div>' : ''}<ul class="rl" data-slot="status"></ul>
       <div class="rbt">${S().endsAt ? `<div class="r2"><button data-a="hold" data-slot="hold"></button><button data-a="add30">+30 s</button></div><button class="main" data-a="lock">Lõpeta vastamine</button>` : `<button class="gold" data-a="lock" style="min-height:54px">🔒 Lukusta vastused</button>`}</div>${menu()}`; },
     video: () => { const q = S().q, x = fq(q); return `${head()}<div class="rmh">${tagq('Videoküsimus ·', q)}<span class="pill" data-slot="vidst"></span></div><p class="rq">${esc(x.q)}</p><div class="sec"><small>🔒 ÕIGE VASTUS, NÄED AINULT SINA</small><b>${esc(x.a)}</b></div>
       <div class="rbt"><div class="r2"><button data-a="vpause" data-slot="vpb"></button><button data-a="vrestart">↺ Algusest</button></div><button data-a="vdone">⏭ Jäta video vahele</button><button class="main" data-a="vdone">▶ Alusta vastamist</button></div><ul class="rl" data-slot="status"></ul>${menu()}`; },
     grading: () => { const q = S().q, x = fq(q), nx = q < N() - 1 ? fq(q + 1) : null; return `${head()}<div class="rmh">${tagq('Hindamine ·', q)}<span class="muted small" data-slot="gcnt"></span></div><div class="sec"><small>ÕIGE VASTUS</small><b>${esc(x.a)}</b>${x.n ? `<p class="muted small" style="margin-top:4px">📝 ${esc(x.n)}</p>` : ''}</div><p class="muted small">Täpselt samad vastused on ühel real: üks vajutus annab punktid kõigile.</p><div class="ga" data-slot="groups"></div>
-      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}</div>` : ''}<div class="rbt"><button class="main" data-a="board">Näita seisu →</button><div class="r2"><button data-a="pause">⏸ Paus</button><button data-a="reopen">↩ Ava vastamine uuesti</button></div></div>${menu()}`; },
+      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}<div data-slot="nt"></div></div>` : ''}<div class="rbt"><button class="main" data-a="board">Näita seisu →</button><div class="r2"><button data-a="pause">⏸ Paus</button><button data-a="reopen">↩ Ava vastamine uuesti</button></div></div>${menu()}`; },
     board: () => { const q = S().q, nx = q < N() - 1 ? fq(q + 1) : null, sec = q >= Game.hide(G) && Game.hide(G) < N(), rows = Game.table(G, q);
       return `${head()}<div class="rmh">${tagq('Seis ·', q)}<span class="pill">${sec ? '🤫 salajane' : 'teleris'}</span></div>${sec ? '<p class="muted small">Teleris on näha ainult selle küsimuse punktid. Sina näed siin ka kogusummat.</p>' : ''}<ul class="rl">${rows.map(r => `<li><span>${r.pl}. ${av(r.p)}${esc(r.name)}</span><span><span class="ok">${r.g ? '+' + r.g : ''}</span> <b>${r.s}</b></span></li>`).join('')}</ul>
-      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}</div>` : ''}<div class="rbt"><button class="main" data-a="next">${nx ? 'Järgmine küsimus →' : 'Õhtu parim küsimus ⭐'}</button><div class="r2"><button data-a="pause">⏸ Paus</button></div></div>${menu()}`; },
+      ${nx ? `<div class="nx"><small>JÄRGMINE KÜSIMUS (${q + 2})</small>${esc(nx.q)}<div data-slot="nt"></div></div>` : ''}<div class="rbt"><button class="main" data-a="next" data-slot="nxb"></button><div class="r2"><button data-a="pause">⏸ Paus</button></div></div>${menu()}`; },
     pause: () => { const pz = S().pause; return `${head()}<div class="center" style="margin:16px 0"><span style="font-size:46px;line-height:1">${esc(pz.ic || '⏸')}</span><b class="big">${esc(pz.ti)}</b><span class="muted">${pz.until ? 'Teleris loeb aeg maha' : 'Ilma ajata'}${pz.show ? ' · seis on teleris' : ''}</span></div><div class="rbt"><button class="main" data-a="unpause">▶ Jätka mängu</button></div>${menu()}`; },
     vote: () => `${head()}<div class="rmh"><span class="tg" style="font-size:12px">⭐ Õhtu parim küsimus</span><span class="pill" data-slot="vcnt"></span></div><p class="muted">Mängijad hääletavad telefonis. Teleris on näha, kes on juba hääletanud.</p><div class="rbt"><button class="main" data-a="vopen">Ava tulemused →</button></div>${menu()}`,
     voteres: () => `${head()}<div class="rmh"><span class="tg" style="font-size:12px">⭐ Tulemused</span></div><ul class="rl" data-slot="vres"></ul><div class="rbt"><button class="main" data-a="vnext" data-slot="vbtn"></button></div>${menu()}`,
@@ -107,7 +113,7 @@ async function startPult(root) {
   };
   function render() {
     const k = viewKey();
-    if (k !== key) { key = k; const v = k.split(':')[0]; app.innerHTML = (PV[v] || PV.none)(k); if (sub === 'pz') bindPauseForm($('#pzf'), pzSt); window.scrollTo(0, 0); }
+    if (k !== key) { key = k; ntOpen = false; const v = k.split(':')[0]; app.innerHTML = (PV[v] || PV.none)(k); if (sub === 'pz') bindPauseForm($('#pzf'), pzSt); window.scrollTo(0, 0); }
     patch();
   }
   function patch() {
@@ -123,6 +129,8 @@ async function startPult(root) {
     SFX.unlock();
     if (d.tile != null) { const op = tState(), i = +d.tile; op.has(i) ? op.delete(i) : op.add(i); const el = app.querySelector('[data-slot=blurc]'); if (el) el._h = null; patch(); tPush(); if (navigator.vibrate) navigator.vibrate(8); return; }
     if (d.go === 'home') { go(''); return; }
+    if (d.nto != null) { ntOpen = true; patch(); return; }
+    if (d.nt != null) { ntOpen = false; Act.setTime(+d.q, +d.nt); patch(); if (navigator.vibrate) navigator.vibrate(10); return; }
     if (d.sub) { sub = d.sub; fixQ = null; render(); return; }
     if (d.back != null) { sub = null; edId = delId = null; render(); return; }
     if (d.fq != null) { fixQ = +d.fq; key = ''; render(); return; }
