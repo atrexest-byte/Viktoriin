@@ -162,7 +162,7 @@ const ORD_N = 4, ORD_INFO = 'Reasta õigesse järjekorda. Iga õigel kohal olev 
 const ordA = q => (q.ord || []).map(o => `${o.t || '…'}${o.y ? ' (' + o.y + ')' : ''}`).join(' → ');
 const isOrd = q => !!(q && q.ord && q.ord.length);
 /* suum: 4 eraldi väljalõiget valitud kohast (5. aste on kogu pilt) */
-const ZOOM_F = [.12, .22, .38, .62];
+const ZOOM_F = [.12, .2, .32, .5], ZOOM_V = 2; /* külje pikkus: pildist näha 1,5%, 4%, 10%, 25%; V suureneb, kui astmeid muudetakse: vanad pildid tehakse siis ise uuesti */
 function zoomLevels(url, zc) {
   return new Promise((ok, no) => { const im = new Image(); im.onerror = no; im.onload = () => {
     const W = im.width, H = im.height, cx = (zc && zc[0] != null ? zc[0] : .5) * W, cy = (zc && zc[1] != null ? zc[1] : .5) * H, ow = Math.min(1280, W), oh = Math.round(ow * H / W);
