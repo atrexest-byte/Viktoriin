@@ -1,5 +1,7 @@
 /* Leht ehitatakse failist andmed.js. Seda faili kirjutab redaktor (redaktor/). */
 'use strict';
+/* vanem teleribrauser */
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...x) { this.textContent = ''; this.append(...x); };
 const A = window.ANDMED, $ = s => document.querySelector(s);
 const vaikne = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (t, o = {}, ...sisu) => { const e = document.createElement(t); for (const k in o) k in e && k !== 'style' ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...sisu.filter(x => x != null && x !== '')); return e; };
@@ -22,7 +24,7 @@ const vahim = (p, w) => url(p, p.laiused.find(x => x >= w) || suurim(p));
 function foto(p, sizes) {
   const img = el('img', { alt: [...new Set([pildinimi(p), K(p.koht)])].filter(Boolean).join(', '), width: p.w, height: p.h, loading: 'lazy', decoding: 'async' });
   img.sizes = sizes; img.srcset = srcset(p); img.src = vahim(p, 1280);
-  const a = el('a', { className: 'foto', href: pildiaadress(p) }, img, el('span', { className: 'nimi' }, pildinimi(p), kohtAasta(p) ? el('small', {}, kohtAasta(p)) : ''));
+  const a = el('a', { className: 'foto', href: pildiaadress(p) }, img, el('span', { className: 'nimi', 'aria-hidden': 'true' }, pildinimi(p), kohtAasta(p) ? el('small', {}, kohtAasta(p)) : ''));
   a.dataset.id = p.id; a.style.setProperty('--r', p.w / p.h); a.style.backgroundImage = `url(${p.udu})`;
   return a;
 }
@@ -60,6 +62,7 @@ function laoLemmikud() {
 const kleebib = () => getComputedStyle($('.lemmik-kleep')).position === 'sticky';
 /* fookus (klaviatuur, pult) toob pildi nähtavale ka siis, kui rida liigub kerimisega */
 function tooEtte(f, sujuv = true) {
+  f.closest('.rida')?.classList.add('nahtud');
   const behavior = sujuv && !vaikne ? 'smooth' : 'instant', s = $('#lemmikud');
   if (!f.closest('#rada') || !kleebib()) return f.scrollIntoView({ block: 'center', inline: 'center', behavior });
   const li = f.parentElement, max = s.offsetHeight - innerHeight, x = li.offsetLeft + li.offsetWidth / 2 - innerWidth / 2;
@@ -77,7 +80,14 @@ function paigutus() {
   laoRead($('#read-ylalt'), muud.filter(p => p.vaade === 'ylalt'));
   laoRead($('#read-maalt'), muud.filter(p => p.vaade !== 'ylalt'));
   document.querySelectorAll('.foto').forEach(f => jalgija.observe(f));
+  if (ilmuja) document.querySelectorAll('.rida').forEach(r => ilmuja.observe(r));
 }
+
+/* Varuvariant brauseritele, kus CSS-i kerimisanimatsioone veel pole (vanem Safari, telerid) */
+const kerib = CSS.supports('animation-timeline', 'view()');
+const ilmuja = kerib || vaikne ? null : new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('nahtud'); ilmuja.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
+if (ilmuja) document.documentElement.classList.add('ilmuvad');
+function liigutaRada() { if (kerib || vaikne) return; const s = $('#lemmikud'), r = $('#rada'); if (!kleebib()) { r.style.transform = ''; return; } const max = s.offsetHeight - innerHeight; r.style.transform = `translateX(${-Math.max(0, Math.min(max, -s.getBoundingClientRect().top))}px)`; }
 
 /* ---------- kerimine: kõrgusmõõdik ja päis ---------- */
 let ootab = false;
@@ -89,7 +99,7 @@ function keris() {
   $('#korgus').classList.toggle('maas', y > maa + innerHeight * .35);
   $('#avatekst').style.opacity = Math.max(0, 1 - y / (innerHeight * .4));
   $('#pais').classList.toggle('alla', y > innerHeight * .9);
-  markeeri();
+  liigutaRada(); markeeri();
 }
 /* menüü joon: osa, mis on ekraani keskel */
 let praegu;
@@ -104,7 +114,7 @@ function markeeri(uuesti) {
 addEventListener('scroll', () => { if (!ootab) { ootab = true; requestAnimationFrame(keris); } }, { passive: true });
 
 /* ---------- hiir pildil ---------- */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !vaikne) {
+if (matchMedia('(hover:hover) and (pointer:fine)').matches && !vaikne && CSS.supports('scale', '1')) {
   const kursor = $('#kursor'); document.body.classList.add('kursor-olemas');
   let foto = null;
   addEventListener('pointermove', e => {
@@ -155,14 +165,16 @@ const V = $('#vaataja'), VP = $('#vpilt'), VL = $('#vlava');
 let kohal = -1, suum = 1, nx = 0, ny = 0, esitus = 0, ekraanilukk = null, avatudSiit = false;
 let avaja = null; /* pilt, millelt vaataja avati: lemmik võib olla lehel kahes kohas */
 const pisi = p => avaja?.isConnected && avaja.dataset.id === p.id ? avaja : document.querySelector(`.galerii .foto[data-id="${CSS.escape(p.id)}"],.minust .foto[data-id="${CSS.escape(p.id)}"]`);
+const mahuta = () => { const p = jrk[kohal]; if (!p) return; const cs = getComputedStyle(VL), W = VL.clientWidth, H = VL.clientHeight - parseFloat(cs.paddingTop), k = Math.min(W / p.w, H / p.h); if (k > 0) { VP.style.width = Math.round(p.w * k) + 'px'; VP.style.height = Math.round(p.h * k) + 'px'; } };
+new ResizeObserver(mahuta).observe(VL);
 const paiguta = () => { VP.style.transform = suum === 1 && !nx ? '' : `translate(${nx}px,${ny}px) scale(${suum})`; VL.classList.toggle('suum', suum > 1); };
 function naita(i) {
   kohal = (i + jrk.length) % jrk.length; const p = jrk[kohal];
-  suum = 1; nx = ny = 0; VP.getAnimations().forEach(a => a.cancel()); paiguta();
+  suum = 1; nx = ny = 0; if (VP.getAnimations) VP.getAnimations().forEach(a => a.cancel()); paiguta();
   VP.width = p.w; VP.height = p.h; VP.alt = pildinimi(p); VP.style.backgroundImage = `url(${p.udu})`;
   const eel = pisi(p)?.querySelector('img'); VP.removeAttribute('srcset'); VP.src = eel && eel.complete && eel.currentSrc || vahim(p, 640);
   VP.sizes = '100vw'; const suur = new Image(); suur.sizes = '100vw'; suur.srcset = srcset(p); suur.onload = () => { if (jrk[kohal] === p) VP.srcset = srcset(p); };
-  varvi(p);
+  varvi(p); requestAnimationFrame(mahuta);
   $('#vnimi').textContent = pildinimi(p);
   $('#vkoht').textContent = kohtAasta(p);
   const read = [K(p.jutt), p.naidis ? `${T('naidispilt')}: ${p.naidis.autor}, CC BY 2.0` : ''].filter(Boolean);
@@ -174,11 +186,12 @@ function lend(pilt, tagasi) {
   if (vaikne || !pilt) return Promise.resolve();
   const a = pilt.getBoundingClientRect(), b = VP.getBoundingClientRect(); if (!b.width) return Promise.resolve();
   const alt = { transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width},${a.height / b.height})` };
-  return VP.animate(tagasi ? [{}, alt] : [alt, {}], { duration: kiire(), easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.catch(() => {});
+  const an = VP.animate(tagasi ? [{ transform: 'none' }, alt] : [alt, { transform: 'none' }], { duration: kiire(), easing: 'cubic-bezier(.2,.8,.2,1)' });
+  return new Promise(ok => { an.onfinish = an.oncancel = ok; setTimeout(ok, kiire() + 200); });
 }
 function ava(i) {
   const p = jrk[i]; naita(i); if (V.open) return;
-  V.classList.add('avaneb'); V.showModal(); document.documentElement.style.overflow = 'hidden';
+  V.classList.add('avaneb'); V.showModal(); mahuta(); document.documentElement.style.overflow = 'hidden';
   lend(pisi(p)).then(() => V.classList.remove('avaneb'));
 }
 async function sulge() {
@@ -235,7 +248,7 @@ function lahti(e) {
   if (dy > 110 && dy > Math.abs(dx)) return lahku();
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
     const s = Math.sign(dx); mine(kohal - s); kell(); if (!vaikne) VP.animate([{ transform: `translateX(${-s * 40}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
-  } else { VP.style.transform = ''; if (!vaikne) VP.animate([{ transform: `translate(${dx}px,${Math.max(0, dy)}px)` }, {}], { duration: 220, easing: 'ease-out' }); }
+  } else { VP.style.transform = ''; if (!vaikne) VP.animate([{ transform: `translate(${dx}px,${Math.max(0, dy)}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); }
 }
 VL.addEventListener('pointerup', lahti); VL.addEventListener('pointercancel', lahti);
 VL.addEventListener('wheel', e => { e.preventDefault(); suumi(Math.min(5, Math.max(1, suum * Math.exp(-e.deltaY * .0022))), e.clientX, e.clientY); }, { passive: false });
@@ -267,6 +280,7 @@ function ehitaVorm() {
 }
 $('#vkysi').onclick = e => { e.preventDefault(); vormipilt = jrk[kohal]; ehitaVorm(); vorm.elements.teema.selectedIndex = 0; peata(); V.close(); document.documentElement.style.overflow = ''; avatudSiit = false; history.replaceState(null, '', KODU + '#kirjuta'); document.title = lehenimi; $('#kirjuta').scrollIntoView(); vorm.elements.nimi.focus({ preventScroll: true }); };
 $('#pakkumine')?.addEventListener('click', () => { vormipilt = null; ehitaVorm(); vorm.elements.teema.selectedIndex = 2; });
+if (!CSS.supports('field-sizing', 'content')) for (const x of [vorm.elements.nimi, vorm.elements.epost]) { const sea = () => { x.size = Math.max(9, x.value.length + 1); }; sea(); x.addEventListener('input', sea); vorm.addEventListener('reset', () => setTimeout(sea)); }
 vorm.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); vorm.classList.remove('lendas'); });
 vorm.addEventListener('submit', async e => {
   e.preventDefault(); const f = vorm.elements, teade = $('#vormiteade');

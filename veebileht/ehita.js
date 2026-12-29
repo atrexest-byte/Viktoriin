@@ -32,7 +32,7 @@
 
       const fail = (p, w) => `pildid/${p.id}-${p.laiused.find(x => x >= w) || p.laiused.at(-1)}.${p.laad || 'webp'}`;
       const img = (p, juur, sizes, lisa = 'loading="lazy" decoding="async"') => `<img src="${juur}${h(fail(p, 1280))}" srcset="${p.laiused.map(w => `${juur}pildid/${h(p.id)}-${w}.${p.laad || 'webp'} ${w}w`).join(', ')}" sizes="${sizes}" width="${p.w}" height="${p.h}" alt="${h(alt(p))}" ${lisa}>`;
-      const foto = (p, juur, sizes) => `<a class="foto" data-id="${h(p.id)}" href="${juur}${T.tee.pilt}${h(p.id)}/" style="--r:${(p.w / p.h).toFixed(4)};background-image:url(${h(p.udu)})">${img(p, juur, sizes)}<span class="nimi">${h(pildinimi(p))}${kohtAasta(p) ? `<small>${h(kohtAasta(p))}</small>` : ''}</span></a>`;
+      const foto = (p, juur, sizes) => `<a class="foto" data-id="${h(p.id)}" href="${juur}${T.tee.pilt}${h(p.id)}/" style="--r:${(p.w / p.h).toFixed(4)};background-image:url(${h(p.udu)})">${img(p, juur, sizes)}<span class="nimi" aria-hidden="true">${h(pildinimi(p))}${kohtAasta(p) ? `<small>${h(kohtAasta(p))}</small>` : ''}</span></a>`;
       const silt = p => `<p class="silt">${h(pildinimi(p))}${kohtAasta(p) ? `<small>${h(kohtAasta(p))}</small>` : ''}</p>`;
       const sotsiaal = () => (A.sotsiaal || []).map(s => `<li>${https(s.link) ? `<a href="${h(s.link)}" rel="me noopener" target="_blank">${h(s.nimi)}</a>` : `<span class="ootel">${h(s.nimi)}</span>`}</li>`).join('');
       const uudiskiri = () => https(A.uudiskiri) ? `<p class="uudiskiri">${h(T.uudiskiri)} <a href="${h(A.uudiskiri)}" target="_blank" rel="noopener">${h(T.liitu)}</a></p>` : '';
@@ -58,7 +58,9 @@ ${alternatiivid}<meta name="author" content="${h(nimi)}">
 <meta property="og:description" content="${h(lyhike(kirjeldus, 170))}">
 <meta property="og:url" content="${U}${tee}">
 <meta property="og:locale" content="${keel === 'et' ? 'et_EE' : 'en_GB'}">
-${jagamispilt ? `<meta property="og:image" content="${U}${h(jagamispilt)}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}${avaleht && O.google ? `<meta name="google-site-verification" content="${h(O.google)}">\n` : ''}<meta name="theme-color" content="${pilt?.toon || '#0b1115'}">
+<meta property="og:image" content="${U}${h(jagamispilt || 'jagamine.jpg')}">
+<meta name="twitter:card" content="summary_large_image">
+${avaleht && O.google ? `<meta name="google-site-verification" content="${h(O.google)}">\n` : ''}<meta name="theme-color" content="${pilt?.toon || '#0b1115'}">
 <link rel="icon" href="${juur}ikoon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${juur}ikoon.png">
 <link rel="preload" href="${juur}fondid/ysabeau-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${juur}leht.css${v}">
@@ -74,7 +76,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': andmed })}
     ${minuLood.length ? `<a href="${avaleht ? '#lood' : juur + T.tee.lood}"${klass === 'lugu' ? ' aria-current="true"' : ''}>${h(T.lood)}</a>` : ''}
     <a href="${osa('minust')}">${h(T.minust)}</a>
     <a href="${osa('kirjuta')}">${h(T.kirjuta)}</a>
-    <a id="keel" href="${juur}${teineTee ?? X.tee.kodu}" lang="${teine}" hreflang="${teine}" aria-label="${h(T.teinekeel)}">${teine.toUpperCase()}</a>
+    <a id="keel" href="${juur}${teineTee ?? X.tee.kodu}" lang="${teine}" hreflang="${teine}" aria-label="${teine.toUpperCase()}: ${h(T.teinekeel)}">${teine.toUpperCase()}</a>
   </nav>
 </header>
 ${sisu(juur, osa)}
@@ -138,7 +140,7 @@ ${avaleht ? '' : `<script src="${juur}uhine.js${v}"></script>\n</body>\n</html>\
   <section id="film" class="film"${A.filmid.length || K(A.tellimus?.nimi) ? '' : ' hidden'}>
     <h2 class="peidus">${h(T.filmid)}</h2>
     ${A.filmid.length ? `<div class="lava">
-      <video id="lava" muted loop playsinline preload="none"></video>
+      <video id="lava" muted loop playsinline preload="none"${A.filmid[0].poster ? ` poster="${juur}filmid/${h(A.filmid[0].poster)}"` : ''}></video>
       <button type="button" class="nupp lava-nupp" id="vaatafilmi">${h(T.vaatafilmi)}</button>
     </div>
     <ul class="filmid" id="filmid">${A.filmid.map((f, i) => `<li><button type="button" aria-pressed="${!i}">${h(K(f.nimi))}</button></li>`).join('')}</ul>` : ''}
@@ -174,7 +176,7 @@ ${avaleht ? '' : `<script src="${juur}uhine.js${v}"></script>\n</body>\n</html>\
         <span>${h(T.v_vasta)}</span> <input name="epost" type="email" autocomplete="email" inputmode="email" required placeholder="${h(T.ph_epost)}" aria-label="${h(T.al_epost)}"><span class="punkt">.</span>
       </p>
       <label class="sonum"><span>${h(T.v_sonum)}</span><textarea name="sonum" rows="3" required></textarea></label>
-      <input class="mesi" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input class="mesi" type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true">
       <div class="vormi-lopp"><button class="nupp taidetud" type="submit">${h(T.saada)}</button><p id="vormiteade" role="status"></p></div>
       <p class="vormiandmed">${h(T.vormiandmed)} <a href="${juur}${T.tee.privaatsus}">${h(T.privaatsus)}</a></p>
     </form>
@@ -184,7 +186,7 @@ ${avaleht ? '' : `<script src="${juur}uhine.js${v}"></script>\n</body>\n</html>\
       });
       failid[T.tee.kodu + 'index.html'] += `
 <dialog class="vaataja" id="vaataja" aria-label="${h(T.foto)}">
-  <div class="v-lava" id="vlava"><img id="vpilt" alt="" draggable="false"></div>
+  <div class="v-lava" id="vlava"><img id="vpilt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" draggable="false"></div>
   <div class="v-alus">
     <div class="v-info"><p class="v-nimi" id="vnimi"></p><p class="v-koht" id="vkoht"></p><p class="v-lisa" id="vlisa"></p><p class="v-juhis" id="vjuhis"></p></div>
     <div class="v-nupud">

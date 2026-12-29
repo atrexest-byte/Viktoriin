@@ -7,6 +7,7 @@ const $ = s => document.querySelector(s);
 const el = (t, o = {}, ...sisu) => { const e = document.createElement(t); for (const k in o) k in e ? e[k] = o[k] : e.setAttribute(k, o[k]); e.append(...sisu.filter(x => x != null)); return e; };
 let A = structuredClone(window.ANDMED), algne = JSON.stringify(A), muudetud = false;
 const uued = new Map();          // failitee (veebileht/ sees) -> Blob, ootab avaldamist
+const saadetud = new Map();      // äsja avaldatud pildid, mis ei pruugi veel veebis kohal olla
 const eelvaated = new Map();     // pildi id -> objekti-URL
 let voti = null; try { voti = localStorage.getItem(VOTI); } catch {}
 
@@ -112,7 +113,7 @@ function joonistaPildid() {
     $('#k-' + v).replaceChildren(...l.map((p, i) => {
       const nihe = d => { const q = l[i + d]; if (!q) return; const a = A.pildid.indexOf(p), b = A.pildid.indexOf(q); [A.pildid[a], A.pildid[b]] = [q, p]; muutus(); joonistaPildid(); $(`[data-id="${p.id}"] div button:nth-child(${d < 0 ? 1 : 3})`)?.focus(); };
       const ava = el('button', { type: 'button', onclick: () => detail(p) }, el('img', { src: pisi(p), alt: '', loading: 'lazy' })); ava.setAttribute('aria-label', 'Muuda: ' + (p.nimi.et || 'nimetu pilt'));
-      const k = el('li', { className: 'kaart', draggable: true }, ava, el('p', {}, p.nimi.et || 'Nimi puudub', el('br'), el('small', {}, [p.naidis && 'näidis', p.lemmik && 'lemmik', p.kuju && KUJU[p.kuju], p.aasta].filter(Boolean).join(', '))),
+      const k = el('li', { className: 'kaart', draggable: true }, ava, el('p', {}, p.nimi.et || 'Nimi puudub', el('br'), el('small', {}, [p.naidis && 'näidis', p.lemmik && 'lemmik', p.jaga && 'jagamispilt', p.kuju && KUJU[p.kuju], p.aasta].filter(Boolean).join(', '))),
         el('div', {}, el('button', { type: 'button', onclick: () => nihe(-1), ariaLabel: 'Ettepoole' }, '←'), el('button', { type: 'button', onclick: () => detail(p) }, 'Muuda'), el('button', { type: 'button', onclick: () => nihe(1), ariaLabel: 'Tahapoole' }, '→')));
       k.dataset.id = p.id;
       k.ondragstart = e => { lohistan = p; k.classList.add('lohises'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.id); };
@@ -127,7 +128,7 @@ function joonistaPildid() {
 function detail(p) {
   $('#d-pilt').src = pisi(p);
   $('#d-valjad').replaceChildren(...kaks('Nimi', p, 'nimi'), ...kaks('Koht', p, 'koht', { vihje: '' }), vali('Aasta', p.aasta, v => p.aasta = v), valik('Vaade', p.vaade, [['ylalt', 'Ülalt'], ['maalt', 'Maalt']], v => p.vaade = v),
-    valik('Suurus lehel', p.kuju || '', Object.entries(KUJU), v => { if (v === 'avapilt' || v === 'lopp') A.pildid.forEach(q => { if (q.kuju === v) delete q.kuju; }); if (v) p.kuju = v; else delete p.kuju; }), valik('Lemmikute reas avalehel', p.lemmik ? '1' : '', [['', 'Ei'], ['1', 'Jah']], v => { if (v) p.lemmik = true; else delete p.lemmik; if (A.pildid.filter(q => q.lemmik).length > 8) teade('Lemmikute ritta mahub 8 pilti, ülejäänud jäävad sealt välja.', true); }), ...kaks('Kuidas selle tegin', p, 'jutt', { pikk: true }));
+    valik('Suurus lehel', p.kuju || '', Object.entries(KUJU), v => { if (v === 'avapilt' || v === 'lopp') A.pildid.forEach(q => { if (q.kuju === v) delete q.kuju; }); if (v) p.kuju = v; else delete p.kuju; }), valik('Lemmikute reas avalehel', p.lemmik ? '1' : '', [['', 'Ei'], ['1', 'Jah']], v => { if (v) p.lemmik = true; else delete p.lemmik; if (A.pildid.filter(q => q.lemmik).length > 8) teade('Lemmikute ritta mahub 8 pilti, ülejäänud jäävad sealt välja.', true); }), valik('Pilt, mis ilmub lehe linki jagades', p.jaga ? '1' : '', [['', 'Ei'], ['1', 'Jah']], v => { A.pildid.forEach(q => delete q.jaga); if (v) p.jaga = true; }), ...kaks('Kuidas selle tegin', p, 'jutt', { pikk: true }));
   $('#d-kustuta').onclick = () => { if (!confirm('Kas kustutan selle pildi lehelt?')) return; eemalda(p); muutus(); $('#detail').close(); };
   $('#detail').showModal();
 }
@@ -185,6 +186,7 @@ function kontroll() {
   lisa(!onNaidiseid(), 'Leht on Google’ile avatud.', 'Leht on Google’i eest peidus, kuni näidised on eemaldatud.', '#pildid');
   if (omad.length) { let n; lisa(!(n = ilma(p => p.nimi?.et)), 'Kõigil piltidel on nimi.', mitu(n, 'nimi'), '#pildid'); lisa(!(n = ilma(p => p.koht?.et)), 'Kõigil piltidel on koht.', mitu(n, 'koht'), '#pildid'); lisa(!(n = ilma(p => p.jutt?.et)), 'Kõigil piltidel on lugu.', mitu(n, 'selgitus, kuidas see sündis', 'selgitus, kuidas need sündisid'), '#pildid'); lisa(!(n = ilma(p => p.nimi?.en)), 'Kõigil piltidel on ingliskeelne nimi.', mitu(n, 'ingliskeelne nimi'), '#pildid'); }
   lisa((A.lood || []).some(l => !l.naidis && !l.mustand && l.pealkiri?.et && l.sisu?.et), 'Lehel on vähemalt üks lugu.', 'Lisa esimene lugu.', '#lood');
+  lisa(A.pildid.some(p => p.jaga && !p.naidis), 'Lehe jagamispilt on valitud.', 'Vali pilt, mis ilmub, kui keegi jagab lehe linki. Ava pilt ja vali „Pilt, mis ilmub lehe linki jagades“.', '#pildid');
   lisa((A.sotsiaal || []).every(s => /^https:\/\//.test(s.link)), 'Sotsiaalmeedia lingid on olemas. Pane sinna vastu ka selle lehe aadress.', 'Lisa sotsiaalmeedia lingid.', '#lingid');
   lisa(!!A.otsing?.google, 'Google Search Console’i kood on lisatud.', 'Lisa Google Search Console’i kood, siis saad lehe ise Google’ile esitada.');
   $('#kontroll').replaceChildren(...r);
@@ -249,10 +251,10 @@ function nimeta() {
 }
 /* pilt, mis ilmub lehe linki jagades: avapilt, muidu esimene lemmik või esimene oma pilt */
 async function jagamine() {
-  const omad = A.pildid.filter(p => !p.naidis), p = omad.find(p => p.kuju === 'avapilt') || omad.find(p => p.lemmik) || omad[0], nimi = p && `jagamine-${p.id}.jpg`;
+  const omad = A.pildid.filter(p => !p.naidis), p = omad.find(p => p.jaga) || omad.find(p => p.kuju === 'avapilt') || omad.find(p => p.lemmik) || omad[0], nimi = p && `jagamine-${p.id}.jpg`;
   if (!p) { delete A.jagamispilt; return; } if (A.jagamispilt === nimi) return;
   try {
-    const t = `pildid/${p.id}-${p.laiused.at(-1)}.${p.laad || 'webp'}`, b = await createImageBitmap(uued.get(t) || await (await fetch('../' + t)).blob()), k = Math.max(1200 / b.width, 630 / b.height), v = kahanda(b, Math.round(b.width * k), Math.round(b.height * k)), c = el('canvas', { width: 1200, height: 630 });
+    const t = `pildid/${p.id}-${p.laiused.at(-1)}.${p.laad || 'webp'}`, b = await createImageBitmap(uued.get(t) || saadetud.get(t) || await (await fetch('../' + t)).blob()), k = Math.max(1200 / b.width, 630 / b.height), v = kahanda(b, Math.round(b.width * k), Math.round(b.height * k)), c = el('canvas', { width: 1200, height: 630 });
     c.getContext('2d').drawImage(v, (1200 - v.width) / 2, (630 - v.height) / 2); uued.set('pildid/' + nimi, await blobiks(c, 'image/jpeg', .84)); A.jagamispilt = nimi;
   } catch { delete A.jagamispilt; }
 }
@@ -276,7 +278,7 @@ async function avalda() {
       const pea = (await gh(`/git/ref/heads/${HARU}`)).object.sha, alus = (await gh(`/git/commits/${pea}`)).tree.sha, t = await gh('/git/trees', { keha: { base_tree: alus, tree: puu } }), c = await gh('/git/commits', { keha: { message: 'Veebileht: uuendus redaktorist', tree: t.sha, parents: [pea] } });
       try { await gh(`/git/refs/heads/${HARU}`, { method: 'PATCH', keha: { sha: c.sha, force: false } }); break; } catch (e) { if (e.status !== 422 || katse > 1) throw e; }
     }
-    algne = JSON.stringify(A); muudetud = false; uued.clear(); joonistaPildid(); joonistaLood(); $('#vaata').href = '../?v=' + A.versioon; teade('Salvestatud. Leht uueneb umbes minuti pärast…'); oota(A.versioon);
+    algne = JSON.stringify(A); muudetud = false; for (const [t, f] of uued) if (t.startsWith('pildid/')) saadetud.set(t, f); uued.clear(); joonistaPildid(); joonistaLood(); $('#vaata').href = '../?v=' + A.versioon; teade('Salvestatud. Leht uueneb umbes minuti pärast…'); oota(A.versioon);
   } catch (e) { teade(e.message || 'Avaldamine ei õnnestunud. Proovi uuesti.', true); $('#avalda').disabled = false; }
 }
 async function oota(v) {

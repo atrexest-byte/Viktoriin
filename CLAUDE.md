@@ -40,3 +40,8 @@ Kristjan Utsali foto- ja videoportfoolio. Eesti keel on juurkaustas, inglise kee
 - Oma domeeni korral muuda `andmed.js` väljal `aadress` ja ehita uuesti.
 - Tekstid: kasutaja annab mõtte, lõpliku sõnastuse teeb Claude. Uued isiklikud tekstid (näiteks „Minust“) näita enne lehele panekut talle.
 - E-posti ega võtmeid lehele ise ei lisata, need paneb kasutaja redaktoris.
+- Leht peab töötama ka vanas teleribrauseris (Chrome 83) ja Safaris: uuemale CSS-ile (`color-mix`, `inset`, `aspect-ratio`, kerimisanimatsioonid) jääb alati varuvariant. Kontrolli telefoni püsti ja külili, arvutit ning telerit 1920×1080 nooleklahvidega.
+
+### Tuleta kasutajale meelde
+
+- Jagamispildid on valimata: mis pilt ilmub, kui keegi jagab lehe linki (redaktoris pildi juures „Pilt, mis ilmub lehe linki jagades“). Seni on seal nimega pilt `jagamine.jpg`. Iga pildi enda link näitab juba seda pilti.

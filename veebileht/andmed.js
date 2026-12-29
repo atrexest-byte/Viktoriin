@@ -962,5 +962,5 @@ window.ANDMED = {
    }
   }
  ],
- "kujundus": "a6eb2a74"
+ "kujundus": "9ebe8576"
 };
