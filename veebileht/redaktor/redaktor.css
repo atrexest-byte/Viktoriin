@@ -1,0 +1,47 @@
+@font-face{font-family:"Ysabeau Office";src:url(../fondid/ysabeau-office-latin.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+:root{color-scheme:dark;--p:#101417;--k:#1a2024;--j:#333d43;--i:#eef1f0;--v:#a9b4b9;--r:#a6cade;scroll-padding-top:120px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--p);color:var(--i);font:18px/1.45 "Ysabeau Office",Candara,sans-serif}
+h1,h2,h3,p,ul,ol{margin:0}ul{list-style:none;padding:0}a{color:var(--r)}
+h2{font-size:1.9rem;font-weight:400;margin-bottom:14px}h3{font-size:1.2rem;font-weight:600;margin:22px 0 10px}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.vaike{color:var(--v);font-size:.94rem;max-width:64ch}
+.riba{position:sticky;top:0;z-index:3;background:var(--p);border-bottom:1px solid var(--j);padding:8px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.riba h1{font-size:1.15rem;font-weight:600}.riba nav{display:flex;gap:16px;overflow-x:auto}.riba a{display:inline-flex;align-items:center;min-height:44px}
+.riba nav a{color:var(--i);text-decoration:none}.riba-lopp{margin-left:auto;display:flex;gap:18px;align-items:center}
+#teade{flex-basis:100%;color:var(--r)}#teade:empty{display:none}#teade.viga{color:#ffab97}
+main{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 90px}section{padding-top:38px}
+.b{appearance:none;font:inherit;color:var(--i);background:var(--k);border:1px solid var(--j);border-radius:8px;min-height:44px;padding:6px 16px;cursor:pointer}
+.b:hover{border-color:var(--r)}.b.pea{background:var(--r);border-color:var(--r);color:#0d1012;font-weight:600}.b[disabled]{opacity:.4;cursor:default}.b.oht{color:#ffab97}
+.uhendus{background:var(--k);margin-top:24px;padding:22px;border-radius:12px}.uhendus ol{padding-left:22px;margin:12px 0;display:grid;gap:6px}
+.uhendus form{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:10px}.uhendus label{flex:1 1 280px}
+label{display:grid;gap:4px;color:var(--v);font-size:.94rem}
+input,textarea,select{font:inherit;font-size:1rem;color:var(--i);background:#0b0e10;border:1px solid var(--j);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.kukuta{border:2px dashed var(--j);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;justify-items:center;margin-bottom:14px}
+.kukuta b{color:var(--i);font-size:1.2rem;font-weight:600}.kukuta span{max-width:62ch}.kukuta.ule,.kukuta:hover{border-color:var(--r)}
+.kukuta input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.kukuta:focus-within{outline:3px solid var(--r)}
+.kaardid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.kaardid:empty::after{content:"Siin pole veel pilte.";color:var(--v)}
+.kaart{background:var(--k);border-radius:10px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+.kaart.lohises{opacity:.35}.kaart.sihtmark{outline:3px solid var(--r)}
+.kaart>button{all:unset;cursor:pointer;display:block}.kaart>button:focus-visible{outline:3px solid var(--r);outline-offset:-3px}
+.kaart img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#000}
+.kaart p{padding:8px 12px 0;line-height:1.25}.kaart small{color:var(--v)}
+.kaart div{display:flex;padding:4px}.kaart div button{all:unset;cursor:pointer;flex:1;min-height:44px;display:grid;place-items:center;border-radius:6px;color:var(--v)}.kaart div button:hover{background:var(--j);color:var(--i)}.kaart div button:focus-visible{outline:3px solid var(--r)}
+.valjad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}.valjad .lai{grid-column:1/-1}
+@media (max-width:640px){.valjad{grid-template-columns:1fr}.riba nav{order:3;flex-basis:100%}}
+.fail{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fail input{flex:1 1 220px}.fail span{color:var(--i)}
+.filmid{display:grid;gap:14px;margin:14px 0}.filmid li{background:var(--k);border-radius:10px;padding:16px}.filmid .b{margin-top:12px;margin-right:8px}
+.allkiri-eel{height:70px;background:var(--i);max-width:260px}
+dialog{border:0;border-radius:14px;background:var(--p);color:var(--i);padding:20px;width:min(860px,calc(100vw - 24px));max-height:92vh;max-height:92dvh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.72)}
+#d-pilt{display:block;max-width:100%;max-height:36vh;margin:0 auto 16px;border-radius:6px}.d-nupud{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.lood{display:grid;gap:12px;margin:14px 0}.lood li{min-width:0}.lood>li{background:var(--k);border-radius:10px;padding:6px 16px}
+.lood summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:14px;font-size:1.15rem}.lood summary::before{content:"+";color:var(--r);font-size:1.4rem}.lood [open]>summary::before{content:"–"}.lood summary small{color:var(--v);font-size:.94rem}
+.lood details>.b{margin:14px 0 10px}
+.valipildid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-top:8px;max-height:330px;overflow:auto;padding:4px}
+.valipildid button{all:unset;cursor:pointer;display:block;position:relative;width:100%}.valipildid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;opacity:.6}
+.valipildid [aria-pressed=true] img{opacity:1;outline:3px solid var(--r)}.valipildid button:focus-visible{outline:3px solid var(--i);outline-offset:2px;border-radius:6px}
+.valipildid b{position:absolute;left:6px;top:6px;min-width:26px;height:26px;border-radius:13px;background:var(--r);color:#0d1012;display:grid;place-items:center;font-size:.94rem}
+.kontroll{display:grid;gap:2px;margin:14px 0 20px}.kontroll li{display:flex;gap:10px;align-items:center;min-height:36px}.kontroll li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#ffab97}.kontroll .korras{color:var(--v)}.kontroll .korras::before{background:#8fd3a6}.kontroll a{display:inline-flex;align-items:center;min-height:36px}
+.vaike ol{padding-left:22px}
