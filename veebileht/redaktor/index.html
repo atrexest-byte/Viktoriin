@@ -1,51 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="et">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redaktor kolis</title>
 <meta name="robots" content="noindex">
-<title>Veebilehe redaktor</title>
-<link rel="stylesheet" href="redaktor.css">
+<link rel="canonical" href="https://atrexest-byte.github.io/redaktor/">
+<meta http-equiv="refresh" content="0;url=https://atrexest-byte.github.io/redaktor/">
 </head>
-<body>
-<header class="riba">
-  <h1>Veebilehe redaktor</h1>
-  <nav aria-label="Osad"><a href="#pildid">Pildid</a><a href="#avaleht">Avaleht</a><a href="#film">Film</a><a href="#lood">Lood</a><a href="#tekstid">Tekstid</a><a href="#lingid">Lingid</a><a href="#leitavus">Google</a></nav>
-  <div class="riba-lopp"><a href="../" target="_blank" id="vaata">Vaata lehte</a><button class="b pea" id="avalda" disabled>Avalda</button></div>
-  <p id="teade" role="status"></p>
-</header>
-<main>
-  <section id="uhendus" class="uhendus">
-    <h2>Ühenda GitHubiga</h2>
-    <p>Muuta saad kohe. Avaldamiseks on üks kord vaja võtit, mis lubab sellel arvutil lehte uuendada.</p>
-    <ol>
-      <li><a id="votmelink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Ava GitHubi võtme leht</a> ja logi sisse.</li>
-      <li>Kohas „Repository access“ vali <b>Only select repositories</b> ja sealt <b>Viktoriin</b>.</li>
-      <li>Kohas „Permissions“ peab olema <b>Contents: Read and write</b>. Muud pole vaja.</li>
-      <li>Vajuta <b>Generate token</b>, kopeeri võti ja kleebi siia.</li>
-    </ol>
-    <form id="votmevorm"><label>Võti<input id="voti" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label><button class="b pea">Ühenda</button></form>
-    <p class="vaike">Võti jääb ainult selle brauseri mällu. Ära saada seda kellelegi ega kasuta võõras arvutis.</p>
-  </section>
-
-  <section id="pildid">
-    <h2>Pildid</h2>
-    <label class="kukuta" id="kukuta"><input type="file" id="failid" accept="image/*" multiple><b>Lohista pildid siia või vajuta, et valida</b><span>Pilt tehakse 2K suuruseks, asukohaandmed eemaldatakse ja nurka tuleb tagasihoidlik vesimärk. Aasta loetakse failist, droonipilt läheb ise „Ülalt“ alla.</span></label>
-    <p class="vaike" id="naidiseteade" hidden>Näidispiltide ajal on leht Google’i eest peidus. Kui oma pildid on üleval, eemalda näidised.</p>
-    <button class="b" id="naidised" hidden>Eemalda kõik näidised</button>
-    <h3>Ülalt</h3><ul class="kaardid" id="k-ylalt"></ul>
-    <h3>Maalt</h3><ul class="kaardid" id="k-maalt"></ul>
-  </section>
-
-  <section id="avaleht"><h2>Avaleht</h2><div class="valjad" id="v-ava"></div></section>
-  <section id="film"><h2>Film</h2><p class="vaike">Lühike klipp mängib lehel vaikselt taustal. Pikem film pane YouTube’i ja lisa siia link, siis avaneb see täisekraanil.</p><ul class="filmid" id="filmid"></ul><button class="b" id="uusfilm">Lisa film</button></section>
-  <section id="lood"><h2>Lood</h2><p class="vaike">Lühikesed lood piltide taga. Iga lugu saab oma lehe ja aadressi. Mustandit külastajad ei näe.</p><ul class="lood" id="loolist"></ul><button class="b" id="uuslugu">Lisa lugu</button></section>
-  <section id="tekstid"><h2>Tekstid</h2><div class="valjad" id="v-tekst"></div></section>
-  <section id="lingid"><h2>Lingid ja kiri</h2><div class="valjad" id="v-link"></div></section>
-  <section id="leitavus"><h2>Google</h2><p class="vaike">Kõige rohkem aitavad piltide nimed, kohad ja lood: iga pilt ja lugu saab oma lehe, mida Google leiab eraldi.</p><ul class="kontroll" id="kontroll"></ul><div class="valjad" id="v-otsing"></div></section>
-</main>
-<dialog id="detail"><form method="dialog"><img id="d-pilt" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div class="valjad" id="d-valjad"></div><div class="d-nupud"><button type="button" class="b oht" id="d-kustuta">Kustuta pilt</button><button class="b pea">Valmis</button></div></form></dialog>
-<script src="../andmed.js"></script>
-<script src="redaktor.js"></script>
-</body>
+<body><p>Redaktor kolis: <a href="https://atrexest-byte.github.io/redaktor/">https://atrexest-byte.github.io/redaktor/</a></p></body>
 </html>
