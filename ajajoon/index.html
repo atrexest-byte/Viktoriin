@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ajajoone mäng</title>
+<meta name="description" content="Eestikeelne ajaloomäng seltskonnale või ühele: riputa sündmuste pildid nöörile õigesse järjekorda. Tiimid vastavad telefonist, teler näitab ajajoont ja edetabelit.">
+<meta name="theme-color" content="#58b7e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ajajoon">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fondid/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fondid/bowlby.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="bar" class="in"><header class="pea"><h1><i class="ico" id="ico"></i><span id="ttl">Ajajoone mäng</span></h1><nav><button id="nPlay">Mäng</button><button id="nEdit">Redaktor</button></nav></header></div>
+<main id="play">
+<img id="own" alt="" hidden>
+<svg class="bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x2="0" y2="1"><stop style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0h1200v520H0z"/><circle cx="790" cy="330" r="64" fill="var(--sun)"/>
+<path fill="var(--far)" d="M0 432c120-60 220-70 340-30s200 20 330-14 260-50 530 10v130H0z"/>
+<path fill="var(--tree)" d="M40 520l42-170 42 170zM106 520l34-130 34 130zM1060 520l44-180 44 180zM1130 520l36-140 36 140zM404 490l24-80 24 80zM700 490l20-70 20 70z"/>
+<path fill="var(--grass)" d="M0 486c200-50 420 14 640-10s380-34 560 6v318H0z"/>
+<g class="veski"><path fill="#8a5a34" d="M906 470l10-54h46l10 54z"/><path fill="#a8713f" d="M900 280h78v96h-78zM912 370h54l6 50h-66z"/><path d="M950 280h28v96h-28zM942 370h24l6 100h-30z" opacity=".2"/><path fill="#4a2c18" d="M890 284l49-42 49 42z"/>
+<g fill="#fff3d6"><path d="M873 230l13-13 53 60-9 9zM1004 228l13 13-60 53-9-9zM1006 358l-13 13-54-60 9-9zM874 360l-13-13 60-54 9 9z"/></g><circle cx="939" cy="294" r="8" fill="#2a1a10"/></g>
+<g class="paat"><path fill="#7a4524" d="M850 470h170l-22 40H872z"/><path fill="#a96a35" d="M850 470h170l-6 11H856z"/><path fill="#fff7e2" d="M930 300c60 20 76 92 60 154h-60z"/><path fill="#dcc797" d="M960 318c34 32 40 86 30 136h-16c10-50 6-98-14-136z"/><path fill="#fff" d="M920 316c-42 26-56 84-58 138h58z"/><path fill="#4a2a14" d="M922 286h7v186h-7z"/></g>
+<g class="tuli"><path fill="#4a2c18" d="M846 474l150-26 6 16-150 26zM850 448l150 26-6 16-150-26z"/><path fill="#ff7a1f" d="M924 270c50 70 74 110 62 156-14 44-110 44-124 0-10-38 20-60 26-100 16 14 22 30 24 48 14-30 18-64 12-104z"/><path fill="#ffd23f" d="M924 350c24 34 34 56 26 80-8 22-46 22-54 0-6-20 8-32 12-52 8 8 10 14 12 22 6-16 8-32 4-50z"/></g>
+<path fill="var(--grass2)" d="M0 610c260-50 500 20 740-6s320-34 460-10v206H0z"/>
+<g class="lumi" fill="#fff"><circle cx="80" cy="90" r="5"/><circle cx="210" cy="190" r="4"/><circle cx="330" cy="70" r="6"/><circle cx="430" cy="240" r="4"/><circle cx="560" cy="130" r="5"/><circle cx="650" cy="260" r="6"/><circle cx="720" cy="60" r="4"/><circle cx="840" cy="170" r="5"/><circle cx="1010" cy="110" r="6"/><circle cx="1120" cy="230" r="4"/><circle cx="270" cy="360" r="5"/><circle cx="520" cy="400" r="5"/><circle cx="1090" cy="380" r="5"/></g>
+<g class="lill"><g fill="#fff"><circle cx="120" cy="650" r="7"/><circle cx="300" cy="700" r="8"/><circle cx="1040" cy="670" r="8"/><circle cx="880" cy="740" r="7"/><circle cx="470" cy="756" r="7"/></g><g fill="#ffc629"><circle cx="120" cy="650" r="3"/><circle cx="300" cy="700" r="3.500"/><circle cx="1040" cy="670" r="3.500"/><circle cx="880" cy="740" r="3"/><circle cx="470" cy="756" r="3"/></g></g>
+</svg>
+<div id="top" class="in"><span id="lvl"></span><span id="pips" aria-hidden="true"></span><span id="time" class="y"></span></div>
+<div id="strip" aria-label="Ajajoon, vasakul vanem, paremal uuem"><svg id="rope" aria-hidden="true"><path fill="none" stroke="#6b4a2a" stroke-width="4"/></svg><button id="slot" hidden></button></div>
+<div id="ctl" class="in"><button class="b w" id="cL">Vanemaks</button><button class="b" id="cOk">Aseta siia</button><button class="b w" id="cR">Uuemaks</button></div>
+<div id="jk" class="in"></div>
+<div id="low" class="in"><div><div id="who">
+<svg id="mole" viewBox="0 0 120 92" aria-hidden="true">
+<path fill="#5b4a50" d="M16 92C12 46 30 22 60 22s48 24 44 70z"/><path fill="#43353b" d="M72 24c24 6 35 32 32 68H84c6-26 2-50-12-68z"/><ellipse cx="54" cy="64" rx="25" ry="17" fill="#84707a"/>
+<path fill="#ffc629" d="M20 38C22 12 40 4 60 4s38 8 40 34z"/><path fill="#d99a00" d="M74 6c16 4 25 14 26 32H82c1-14-2-24-8-32z"/><rect x="13" y="34" width="94" height="8" rx="4" fill="#e9ac0b"/><circle cx="52" cy="22" r="11" fill="#2a1a10"/><circle cx="52" cy="22" r="8" fill="#fffbe0"/>
+<g class="o"><circle cx="38" cy="52" r="4.500" fill="#17100c"/><circle cx="72" cy="52" r="4.500" fill="#17100c"/><circle cx="36.500" cy="50.500" r="1.500" fill="#fff"/><circle cx="70.500" cy="50.500" r="1.500" fill="#fff"/><path d="M45 73q9 7 18 0" fill="none" stroke="#17100c" stroke-width="2.500" stroke-linecap="round"/></g>
+<g class="x" fill="none" stroke="#17100c" stroke-width="3" stroke-linecap="round"><path d="M34 48l8 8m0-8l-8 8M68 48l8 8m0-8l-8 8M46 76q8-7 16 0"/></g>
+<ellipse cx="54" cy="61" rx="9" ry="7" fill="#ff8fa3"/><ellipse cx="51" cy="58.500" rx="3" ry="2" fill="#ffd3da"/><g fill="#ffa9b8"><path d="M8 92c-4-14 4-20 13-19s14 8 12 19zM88 92c-3-12 3-18 12-19s17 6 13 19z"/></g><g stroke="#c9687c" stroke-width="2" stroke-linecap="round"><path d="M16 82v9M24 82v9M97 82v9M105 82v9"/></g>
+</svg><div id="say" role="status" aria-live="polite"></div></div><div id="hand"></div></div>
+<section id="teams" hidden><h2>Edetabel</h2><div id="rows"></div></section></div>
+</main>
+<main id="pult" class="in" hidden><div></div></main>
+<main id="edit" class="in" hidden><div class="cols">
+<div><h2>Sinu mäng</h2><p>Üks voor on kuni 10 sündmust: avapilt ja kolm korda kolm pilti teema kaupa. Kolmest piisab, et proovida.</p><p id="eMsg" class="msg" role="status"></p><div id="lvls" style="display:grid;gap:14px"></div><section class="box" id="setBox"><h2 style="margin-bottom:12px">Seaded</h2><div id="sets"></div></section></div>
+<div><section class="box" id="sugBox"><h2>Pakkuja</h2><p>Pakub tuntud sündmusi mängu enda varust, kokku <span id="sN"></span>. Igaühel on pilt ja puldi jaoks kokkuvõte olemas. Mängu läheb ainult see, mille sa ise üle lohistad.</p>
+<div class="f2"><label for="sWhere">Kust<select id="sWhere"><option value="E">Eesti</option><option value="U">Euroopa</option><option value="M" selected>Kogu maailm</option></select></label>
+<label for="sTopic">Teema<select id="sTopic"><option value="A">Kõik teemad</option><option value="M">Ajalugu</option><option value="T">Teadus ja tehnika</option><option value="K">Kultuur ja sport</option></select></label>
+<label for="sTime">Ajavahemik<select id="sTime"><option value="1925">100 aastat</option><option value="1700">Alates 1700</option><option value="1000" selected>1000 aastat</option><option value="-800">Ka antiikaeg</option></select></label></div>
+<button class="b" id="sGo">Paku sündmusi</button><p id="sMsg" class="msg" role="status" style="margin:10px 0"></p><div id="sug" class="sug"></div></section>
+<section class="box" id="formBox"><h2 id="fHead">Lisa ise sündmus</h2><form id="form">
+<div class="f2" style="grid-template-columns:1fr"><label for="fT">Sündmus<input id="fT" maxlength="60" required placeholder="Näiteks: Avalikkuse ette jõuab Skype"></label></div>
+<div class="f2"><label for="fY">Aasta<input id="fY" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required></label><label for="fL">Voor<select id="fL"></select></label><label for="fC">Teema<select id="fC"></select></label></div>
+<label for="fB" style="min-height:44px;padding-top:10px"><input type="checkbox" id="fB">Enne Kristust</label>
+<label for="fN">Lühike selgitus<textarea id="fN" rows="2" maxlength="160"></textarea></label>
+<label for="fX" style="margin-top:11px">Kokkuvõte saatejuhi puldile<textarea id="fX" rows="4" maxlength="480" placeholder="Iga olulisem fakt eraldi real"></textarea></label>
+<p style="font-weight:600;font-size:15px;margin-top:12px">Pilt</p><div class="pics" id="pics"></div>
+<label for="fF" id="fFl">Või sinu enda pilt või video<input type="file" id="fF" accept="image/*,video/*"></label><p id="fMsg" class="msg" role="status"></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="b" id="fSave">Lisa mängu</button><button class="b w" type="button" id="fCancel" hidden>Loobu</button><button class="b t" type="button" id="fDel" hidden>Kustuta sündmus</button></div></form></section></div>
+</div></main>
+<div id="dock" hidden></div>
+<div id="net" role="status" hidden>Internetiühendus katkes. Proovin uuesti…</div>
+<noscript>Mäng vajab JavaScripti.</noscript>
+<script src="teegid/qrcode.min.js"></script>
+<script src="yhendus.js"></script>
+<script src="kokku.js"></script>
+<script src="mang.js"></script>
+</body>
+</html>
