@@ -467,7 +467,7 @@ function drawJk(t){const b=$('#jk');if(!t){b.hidden=true;b.innerHTML='';b.datase
 function hint(){const y=unpack(P.cur.z).y,it=P.line[Math.random()*P.line.length|0];sel=null;snd('pin');U.h=1;const d=y<it.y?-1:1;U.side={k:L.items.findIndex(e=>e.i===it.i),d};U.txt=`Vihje: see juhtus <b>${y===it.y?'samal aastal':d<0?'enne':'pärast'}</b> ${y===it.y?'kui':'seda'}: ${esc(it.t)} (${esc(fy(it))}).`;if(y===it.y)U.side=null;render()}
 /* PIN-i küsitakse ainult seal, kus mängu muudetakse või juhitakse */
 function vajaPin(f){if(canEdit)return f();pinThen=f;view='menu';hkey='';render()}
-const appK=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone?'':appP?'nupp':/iPhone|iPad/.test(navigator.userAgent)?'ios':'';
+const appK=()=>matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone?'':appP?'nupp':/iPhone|iPad/.test(navigator.userAgent)?'ios':'';
 function setHand(key,html,wire){if(hkey===key)return;hkey=key;$('#hand').innerHTML=html;wire?.()}
 let lastOn=null;const back='<button class="b t" type="button" id="jB">Tagasi</button>';
 function drawHand(ph,t,live){
@@ -504,7 +504,7 @@ function drawHand(ph,t,live){
       $('#aF').onsubmit=e=>{e.preventDefault();const n=$('#aN').value.trim();if(n&&G.teams.length<30){$('#aN').value='';$('#aN').focus();add(n,'local');push()}};
       $('#aB').onclick=()=>{['Rebased','Kotkad','Hundid','Mesilased','Karud','Siilid'].forEach(n=>{if(!G.teams.some(t=>t.n==='Proov: '+n))add('Proov: '+n,'bot')});push()};
       $$('[data-x]').forEach(b=>b.onclick=()=>{const x=G.teams.find(t=>t.id===b.dataset.x);if(x&&x.kind!=='net'){G.teams=G.teams.filter(t=>t!==x);push()}});
-      $('#aGo').onclick=startLevel;$('#jB').onclick=quit;$('#aFs').onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{})});return}
+      $('#aGo').onclick=startLevel;$('#jB').onclick=quit;$('#aFs').onclick=()=>tais(true)});return}
   if(ph==='vote'){
     const w=P.vt.win,cnt={};P.teams.forEach(x=>{if(x.vv)cnt[x.vv]=(cnt[x.vv]||0)+1});const my=view==='phone'?P.vt.o.find(c=>mine.w===P.v+P.lv+P.line.length+c):null,lt=G?.party&&G.teams.find(t=>t.kind==='local'&&!t.v),solo=!P.party;
     say(w?`Järgmised kolm: <b class="r">${TOP[w][0]}</b>`:solo?'Vali ise teema järgmisele kolmele pildile.':view==='phone'?(my?'Hääl on kirjas. Võid veel ümber mõelda.':'Vali teema! Kõige rohkem hääli saanud teema võidab.'):lt?`Hääletab <b>${esc(lt.n)}</b>`:`Hääletage telefonis! Hääletas ${P.teams.filter(x=>x.vv).length} / ${P.teams.length}.`);
@@ -661,6 +661,14 @@ YH.room.then(r=>{room=r;r.onPeers(()=>{taasta();readPeers();const o=!!liveOn();i
   r.on('cmd',m=>{const c=m.data||{};if(!G||c.v!==G.v)return false;if(c.ph===G.ph&&c.q===G.q)command(c.k);return true});if(G?.party)r.presence({host:G.v});again()});
 /* teade ainult siis, kui ühendus oli olemas ja kadus */
 let nt=0,oli=false;YH.yhendus(c=>{clearTimeout(nt);if(c){oli=true;$('#net').hidden=true}else if(oli)nt=setTimeout(()=>{$('#net').hidden=!(room&&(view==='phone'||view==='pult'||view==='edit'||G?.party))},3000)});
+/* täisekraan: äpis läheb esimesest vajutusest ise täis, brauseris nupust; kui inimene ise välja lülitas, siis enam ise ei lähe */
+const html=document.documentElement,taisF=html.requestFullscreen||html.webkitRequestFullscreen,taisOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function tais(on){try{const p=on?taisF.call(html,{navigationUI:'hide'}):(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(p)p.catch(()=>{})}catch{}}
+function drawTais(){const b=$('#nFull'),on=taisOn();b.hidden=!taisF||!on&&matchMedia('(display-mode:fullscreen)').matches;b.setAttribute('aria-label',on?'Välju täisekraanist':'Täisekraan');b.title=b.getAttribute('aria-label');b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}
+$('#nFull').onclick=()=>{const on=!taisOn();ls.set('tais',on);tais(on)};
+document.addEventListener('click',e=>{if(taisF&&!taisOn()&&ls.get('tais')!==false&&matchMedia('(display-mode:standalone)').matches&&!e.target.closest('#nFull,input,select,textarea,label,a'))tais(true)});
+for(const n of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>setTimeout(drawTais,60));
+drawTais();
 /* äpp avakuvale */
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();appP=e;if(view==='menu')render()});
 window.addEventListener('appinstalled',()=>{appP=null;if(view==='menu')render()});

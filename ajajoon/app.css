@@ -122,6 +122,10 @@ input[type=range]{padding:0;border:0;accent-color:var(--ink)}.lab{font-weight:60
 @keyframes fl{50%{transform:translateY(-6px)}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes sw{50%{transform:rotate(3.5deg)}}@keyframes tw{50%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
+#nFull{width:38px;padding:0!important;display:grid;place-items:center;flex:none}#nFull svg{width:21px;height:21px;display:block}
+#bar nav,#bar nav button{flex:none}
+@media(max-width:479px){#bar nav{gap:2px}#bar nav button{padding:0 10px;font-size:14px}#nFull{width:34px}.pea h1{gap:7px}#bar .ico{width:32px;height:32px}}
+@media(max-width:345px){.pea h1{font-size:13px}#bar nav button{padding:0 8px;font-size:13px}#bar .ico{width:28px;height:28px}}
 /* PIN, avakuva nupp ja ühenduse teade */
 #pin{width:9em;font-size:26px;letter-spacing:.3em;text-align:center}
 #app{margin-top:14px;padding-top:14px;border-top:2px solid #ece6db;font-size:15px}#app p{margin:8px 0 0}

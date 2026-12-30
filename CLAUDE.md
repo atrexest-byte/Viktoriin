@@ -28,6 +28,7 @@ Toodi üle Claude'i lehelt „Ajajoone mäng“ ja on sellest nüüd eraldi: muu
 - `mang.js` on mäng ise (pildid, sündmused, mängu käik, pult, redaktor), `yhendus.js` ühendus, PIN ja pildifailid, `kokku.js` saatejuhi puldi kokkuvõtted (võti: teema + aasta). Uue sündmusega `EV` loendis lisa ka kokkuvõte ja pilt (`MAP`).
 - Andmed on mälumängu Firebase'i projektis harus `games/_ajajoon` (`events`, `settings`, `live`, `room`, `cmd`, `media`). Mälumängu harusid (`games/_lib`, `games/<kood>`) mäng ei puutu.
 - PIN on sama mis mälumängus. Seda küsitakse redaktoris, teleris ja puldis, mängijatelt ja üksi mängijalt mitte.
+- Täisekraan: äpp avaneb ribadeta (`display: fullscreen`), varem paigaldatud äpp läheb täis esimesest vajutusest, brauseris on päises nupp `#nFull`. iPhone'i Safaris täisekraani ei ole, seal nuppu ei näidata.
 - Testimiseks kohalik andmebaas: Firebase'i emulaator ja `?emu=9000&ns=nimi` (töötab ainult `localhost` aadressil). Päris andmebaasi testandmeid ei jäeta.
 - `sw.js`: internetiga alati uusim versioon, võrguta viimati nähtud. Uue faili lisamisel täienda loendit `FAILID` ja suurenda `HOID` numbrit.
 - Peab töötama ka vanas teleris (Chrome 83) ja Safaris: `inset`, `??=`, `light-dark()` ja muu uuem ei sobi, `aspect-ratio` vajab varuvarianti.
